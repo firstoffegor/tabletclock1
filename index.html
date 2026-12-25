@@ -60,14 +60,20 @@ body.playing{padding-bottom:96px!important}
 #spfull .item .main{flex:1;min-width:0;justify-content:flex-start;gap:10px;background:none;text-align:left;font:inherit;padding:4px 0}
 .item .main>span{min-width:0;overflow-wrap:anywhere}.item .main>svg{flex:none}
 @media (orientation:portrait){#spfull{overflow:auto}#spcols{display:flex;flex-direction:column;flex:none}#splist{overflow:visible}}
+html,body{overscroll-behavior:none}#clock{cursor:pointer}
+#icons{display:flex;gap:32px;flex-wrap:wrap;padding-top:24px}.page .app{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;padding:0}.app span{width:88px;height:88px;border-radius:22px;display:flex;align-items:center;justify-content:center}.app svg{width:48px;height:48px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.app em{font-style:normal}
+.ctab{display:flex;flex-direction:column;align-items:center;gap:14px}.ctab[hidden]{display:none}.digits{font-size:20vmin;font-weight:700;font-variant-numeric:tabular-nums}
+.page input[type=time],.page input[type=number]{font:inherit;font-size:22px;color:#eef;color-scheme:dark;background:#22303a;border:0;border-radius:10px;padding:8px}.page input[type=number]{width:80px}
+#allist{width:100%;max-width:420px}#allist div{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #22303a}#allist strong{flex:1;font-size:32px;text-align:left}.hint{color:#8aa;margin:0}
+#ring{z-index:9;align-items:center;justify-content:center;background:#3a1606}#ring b{font-size:12vmin}.page #ringstop{font-size:28px;padding:20px 60px}
 </style></head><body>
-<div><div id="clock">--:--</div><div id="date" class="dim" style="font-size:5vmin"></div></div>
+<div><div id="clock" role="button" tabindex="0" aria-label="Open clock app">--:--</div><div id="date" class="dim" style="font-size:5vmin"></div></div>
 <div id="left"><section id="wbox" class="tap" role="button" tabindex="0"><span class="dim">Phuket</span><span id="icon" style="font-size:14vmin;line-height:1.2" aria-hidden="true"></span><b id="temp">--</b><div id="sky">Loading weather…</div><div id="rain" class="dim"></div></section>
 <section id="bbox" class="tap" role="button" tabindex="0"><span class="dim">Bitcoin in USD</span><div id="btc" style="font-size:6vmin;font-weight:700">--</div><div id="chg" class="dim" style="font-size:3vmin">Loading…</div></section></div>
 <section id="calbox"><span class="dim">Calendar</span><div id="calwrap" hidden><iframe id="cal" title="Google Calendar"></iframe><button id="calopen" aria-label="Open calendar full screen"></button></div><button id="setcal">Add calendar</button></section>
 <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <section id="todo"><span class="dim">To do</span><form id="add"><input id="task" aria-label="New task" placeholder="New task" maxlength="80" autocomplete="off"><button>Add</button></form><ul id="tasks"></ul></section>
-<nav><button id="flip">Flip coin</button><button id="spbtn">Connect Spotify</button></nav>
+<nav><button id="flip">Flip coin</button><button id="openapps">Apps</button></nav>
 <section id="coin" class="pop" hidden><b id="side" aria-live="polite"></b><div><button id="again">Flip again</button> <button data-close>Close</button></div></section>
 <div id="wfull" class="page" hidden><header><b>Phuket weather</b><button data-close>Close</button></header><div id="wnow" class="grid"></div><h3>Next 24 hours</h3><div id="whours" class="scroll"></div><h3>7 days</h3><div id="wdays"></div></div>
 <div id="bfull" class="page" hidden><header><b>Bitcoin in USD</b><button data-close>Close</button></header><div id="ranges"><button data-d="1">24 hours</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="365">1 year</button></div><p id="binfo"></p><div id="graph"></div></div>
@@ -82,6 +88,14 @@ body.playing{padding-bottom:96px!important}
 <div id="spside"><div id="sptabs"><button data-t="search"><span data-i="search"></span>Search</button><button data-t="liked"><span data-i="heart"></span>Liked</button><button data-t="lists"><span data-i="list"></span>Playlists</button><button data-t="recent"><span data-i="clock"></span>Recent</button><button data-t="top"><span data-i="star"></span>Top</button><button data-t="queue"><span data-i="queue"></span>Queue</button><button data-t="devices"><span data-i="device"></span>Devices</button></div>
 <form id="spform" hidden><input id="spq" type="search" placeholder="Search Spotify" aria-label="Search Spotify"><button data-i="search" aria-label="Search"></button></form>
 <div id="splist"></div></div></div></div>
+<div id="apps" class="page" hidden><header><b>Apps</b><button data-close>Close</button></header><div id="icons">
+<button id="spbtn" class="app"><span style="background:#1db954"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/></svg></span><em id="splabel">Spotify</em></button>
+<button id="clockapp" class="app"><span style="background:#ff8a4c"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg></span><em>Clock</em></button></div></div>
+<div id="clockp" class="page" hidden><header><b>Clock</b><button data-close>Close</button></header><div class="row"><button data-c="alarm">Alarm</button><button data-c="timer">Timer</button><button data-c="watch">Stopwatch</button></div>
+<div id="c-alarm" class="ctab"><form id="alform" class="row"><input id="altime" type="time" required aria-label="Alarm time"><button>Add alarm</button></form><div id="allist"></div><p class="hint">Alarms ring every day while switched on. Keep this page open with the screen on.</p></div>
+<div id="c-timer" class="ctab" hidden><div class="digits" id="tmshow">05:00</div><div class="row"><button data-m="1">1 min</button><button data-m="5">5 min</button><button data-m="10">10 min</button><button data-m="25">25 min</button><label>Minutes <input id="tmin" type="number" min="1" max="999" inputmode="numeric"></label></div><div class="row"><button id="tmgo">Start</button><button id="tmreset">Reset</button></div></div>
+<div id="c-watch" class="ctab" hidden><div class="digits" id="swshow">00:00.0</div><div class="row"><button id="swgo">Start</button><button id="swlap">Lap</button><button id="swreset">Reset</button></div><ol id="laps" reversed></ol></div></div>
+<div id="ring" class="page" hidden><b id="ringtext"></b><button id="ringstop">Stop</button></div>
 <script>
 const $=i=>document.getElementById(i);
 function tick(){const n=new Date();$("clock").textContent=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Bangkok"});$("date").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Bangkok"})}
@@ -97,7 +111,7 @@ let mail="";try{mail=localStorage.getItem("cal")||""}catch{}
 function cal(){$("calwrap").hidden=!mail;$("cal").src=mail?"https://calendar.google.com/calendar/embed?mode=AGENDA&ctz=Asia%2FBangkok&showTitle=0&showPrint=0&showTabs=0&showNav=0&showDate=0&showTz=0&showCalendars=0&src="+encodeURIComponent(mail):"about:blank";$("setcal").textContent=mail?"Change calendar":"Add calendar"}
 $("setcal").onclick=()=>{const v=prompt("Your Google account email (leave empty to remove)",mail);if(v===null)return;mail=v.trim();try{localStorage.setItem("cal",mail)}catch{}cal()};
 setInterval(()=>mail&&cal(),9e5);
-cal();const show=id=>{for(const n of["coin","wfull","bfull","cfull","spfull"])$(n).hidden=n!==id};
+cal();const show=id=>{for(const n of["coin","wfull","bfull","cfull","spfull","apps","clockp"])$(n).hidden=n!==id};
 function flip(){show("coin");$("side").textContent="Flipping…";clearTimeout(flip.t);flip.t=setTimeout(()=>$("side").textContent=crypto.getRandomValues(new Uint8Array(1))[0]&1?"Heads":"Tails",600)}
 $("flip").onclick=$("again").onclick=flip;
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>show());
@@ -138,7 +152,7 @@ location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({cli
 async function token(body){const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",body:new URLSearchParams({client_id:keyget("spid"),...body})}),d=await r.json();
 if(!r.ok){if(d.error==="invalid_grant")disconnect();throw 0}access=d.access_token;if(d.scope)keyset("spsc",d.scope);expires=Date.now()+(d.expires_in-60)*1000;if(d.refresh_token)keyset("sprt",d.refresh_token)}
 function disconnect(){keyset("sprt","");keyset("spsc","");access="";now=null;show();hideSp();label()}
-function label(){$("spbtn").textContent=keyget("sprt")?"Spotify":"Connect Spotify"}
+function label(){$("splabel").textContent=keyget("sprt")?"Spotify":"Connect Spotify"}
 function hideSp(){$("sp").hidden=true;document.body.classList.remove("playing")}
 const api=(path,method)=>call("/me/player"+path,method);
 async function call(path,method="GET",body){if(!access||Date.now()>expires){refreshing=refreshing||token({grant_type:"refresh_token",refresh_token:keyget("sprt")}).finally(()=>refreshing=null);await refreshing}
@@ -208,5 +222,36 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 (async()=>{const q=new URLSearchParams(location.search),code=q.get("code");
 if(code||q.get("error")){history.replaceState(null,"",BACK);if(code&&q.get("state")===keyget("spst")){try{await token({grant_type:"authorization_code",code,redirect_uri:BACK,code_verifier:keyget("spv")})}catch{alert("Spotify sign-in failed. Check the Client ID and Redirect URI.")}}else alert("Spotify sign-in was cancelled or didn't match. Try again.")}
 label();poll()})();
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let audio,beeper;const unlock=()=>{try{audio=audio||new AudioContext();audio.resume()}catch{}};addEventListener("pointerdown",unlock);
+function beep(){if(!audio)return;for(let i=0;i<3;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.25;o.frequency.value=880;g.gain.value=.5;o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.15)}}
+function ring(text){$("ringtext").textContent=text;$("ring").hidden=false;clearInterval(beeper);beep();beeper=setInterval(beep,1200)}
+$("ringstop").onclick=()=>{clearInterval(beeper);$("ring").hidden=true};
+function openClock(){show("clockp");ctab("alarm")}
+function ctab(n){for(const k of["alarm","timer","watch"])$("c-"+k).hidden=k!==n;document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===n))}
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>ctab(b.dataset.c));
+tap("clock",openClock);$("clockapp").onclick=openClock;$("openapps").onclick=()=>show("apps");
+const bkk=(d=new Date())=>({day:d.toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"}),min:d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Bangkok"})});
+let alarms=load("alarms",[]);
+function drawAlarms(){save("alarms",alarms);const L=$("allist");L.textContent=alarms.length?"":"No alarms yet.";alarms.forEach((a,i)=>{const d=el("div"),on=el("button",a.on?"On":"Off"),x=el("button","Delete");on.setAttribute("aria-pressed",a.on);on.onclick=()=>{a.on=!a.on;const n=bkk();a.done=a.time<=n.min?n.day:"";drawAlarms()};x.onclick=()=>{alarms.splice(i,1);drawAlarms()};d.append(el("strong",a.time),on,x);L.append(d)})}
+$("alform").onsubmit=e=>{e.preventDefault();const t=$("altime").value;if(!t)return;const n=bkk();alarms.push({time:t,on:true,done:t<=n.min?n.day:""});alarms.sort((a,b)=>a.time.localeCompare(b.time));$("altime").value="";drawAlarms()};
+let tm=load("timer",{len:3e5,left:3e5,end:0}),sw=load("watch",{ms:0,from:0,laps:[]});
+const two=n=>String(n).padStart(2,"0");
+function drawTimer(){const left=tm.end?Math.max(0,tm.end-Date.now()):tm.left,s=Math.ceil(left/1000);$("tmshow").textContent=two(Math.floor(s/60))+":"+two(s%60);$("tmgo").textContent=tm.end?"Pause":"Start";if(tm.end&&!left){tm.end=0;tm.left=tm.len;save("timer",tm);ring("Time's up");drawTimer()}}
+function setTimer(m){if(!(m>0&&m<1000))return;tm={len:m*6e4,left:m*6e4,end:0};save("timer",tm);drawTimer()}
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>setTimer(+b.dataset.m));$("tmin").onchange=e=>setTimer(+e.target.value);
+$("tmgo").onclick=()=>{if(tm.end){tm.left=Math.max(0,tm.end-Date.now());tm.end=0}else tm.end=Date.now()+tm.left;save("timer",tm);drawTimer()};
+$("tmreset").onclick=()=>{tm.end=0;tm.left=tm.len;save("timer",tm);drawTimer()};
+const elapsed=()=>sw.ms+(sw.from?Date.now()-sw.from:0),fmtsw=ms=>two(Math.floor(ms/6e4))+":"+two(Math.floor(ms/1000)%60)+"."+Math.floor(ms/100)%10;
+function drawWatch(){$("swshow").textContent=fmtsw(elapsed());$("swgo").textContent=sw.from?"Pause":"Start"}
+function drawLaps(){$("laps").textContent="";[...sw.laps].reverse().forEach(t=>$("laps").append(el("li",fmtsw(t))))}
+$("swgo").onclick=()=>{if(sw.from){sw.ms=elapsed();sw.from=0}else sw.from=Date.now();save("watch",sw);drawWatch()};
+$("swlap").onclick=()=>{if(!sw.from)return;sw.laps.push(elapsed());save("watch",sw);drawLaps()};
+$("swreset").onclick=()=>{sw={ms:0,from:0,laps:[]};save("watch",sw);drawWatch();drawLaps()};
+drawAlarms();drawTimer();drawWatch();drawLaps();
+setInterval(()=>{if(sw.from)drawWatch()},100);
+setInterval(()=>{if(tm.end)drawTimer();const n=bkk(),mins=t=>+t.slice(0,2)*60+ +t.slice(3);for(const a of alarms){const late=mins(n.min)-mins(a.time);if(a.on&&a.done!==n.day&&late>=0&&late<5){a.done=n.day;save("alarms",alarms);ring("Alarm "+a.time)}}},500);
+let sx=null,sy;addEventListener("touchstart",e=>{sx=null;if(e.touches.length!==1||e.target.closest("input,#splist,#tasks,.pop,.page:not(#apps)"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dy)>80&&Math.abs(dy)>2*Math.abs(dx))show($("apps").hidden?"apps":undefined)},{passive:true});
 tick();weather();awake();setInterval(tick,1000);setInterval(weather,9e5);
 </script></body></html>

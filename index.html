@@ -40,6 +40,11 @@ body>div:first-child{grid-column:1/-1}#clock{font-size:16vmin}section{align-self
 #sp img{width:56px;height:56px;border-radius:6px}#sp img[src=""],#sp img:not([src]){display:none}#spinfo{flex:1;min-width:0;display:flex;flex-direction:column}#spinfo strong,#spinfo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#spartist{color:#8aa}#spbar{width:100%;height:5px;accent-color:#1db954}
 #sp button{margin:0;width:52px;height:52px;padding:0;flex:none}#sp svg{width:24px;height:24px;fill:currentColor}
 body.playing{padding-bottom:96px!important}
+#sp{cursor:pointer}#spnow{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}#spbig{width:240px;height:240px;border-radius:10px}#spbig:not([src]),#spbig[src=""]{display:none}
+#spctl{flex:1;min-width:280px;display:flex;flex-direction:column;gap:8px}#spname{font-size:24px}#spseek,#spvol{accent-color:#1db954}#spseek{width:100%}
+.page .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}.page button[aria-pressed=true]{background:#1db954}
+#spq{flex:1;min-width:0;font:inherit;color:#eef;background:#22303a;border:0;border-radius:10px;padding:10px}#spform[hidden]{display:none}
+.item{display:flex;align-items:center;gap:10px;border-bottom:1px solid #22303a;padding:6px 0;text-align:left}.item img{width:44px;height:44px;border-radius:4px}.item div{flex:1;min-width:0;overflow-wrap:anywhere}.item small{display:block;color:#8aa}
 </style></head><body>
 <div><div id="clock">--:--</div><div id="date" class="dim" style="font-size:5vmin"></div></div>
 <div id="left"><section id="wbox" class="tap" role="button" tabindex="0"><span class="dim">Phuket</span><span id="icon" style="font-size:14vmin;line-height:1.2" aria-hidden="true"></span><b id="temp">--</b><div id="sky">Loading weather…</div><div id="rain" class="dim"></div></section>
@@ -54,6 +59,14 @@ body.playing{padding-bottom:96px!important}
 <div id="cfull" class="page" hidden><header><b>Calendar</b><span><a href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Add event</a> <a href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Edit events</a> <button data-close>Close</button></span></header><iframe id="calbig" title="Google Calendar, full screen"></iframe></div>
 <aside id="sp" hidden><img id="spart" alt=""><div id="spinfo"><strong id="sptitle"></strong><span id="spartist"></span><progress id="spbar" max="1" value="0"></progress></div>
 <button id="spprev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button id="spplay" aria-label="Play or pause"></button><button id="spnext" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></aside>
+<div id="spfull" class="page" hidden><header><b>Spotify</b><button data-close>Close</button></header><p id="spmsg" role="status"></p>
+<div id="spnow"><img id="spbig" alt=""><div id="spctl"><strong id="spname">Nothing playing</strong><span id="spby"></span>
+<input id="spseek" type="range" min="0" max="1000" value="0" aria-label="Position in song"><span id="sptime"></span>
+<div class="row"><button id="spshuf">Shuffle</button><button id="fprev">Back</button><button id="fplay">Play</button><button id="fnext">Next</button><button id="sprep">Repeat</button></div>
+<div class="row"><button id="splike">Like</button><label>Volume <input id="spvol" type="range" min="0" max="100"></label></div></div></div>
+<div class="row" id="sptabs"><button data-t="search">Search</button><button data-t="lists">Playlists</button><button data-t="recent">Recent</button><button data-t="top">Top songs</button><button data-t="queue">Queue</button><button data-t="devices">Devices</button></div>
+<form id="spform" class="row" hidden><input id="spq" type="search" placeholder="Songs, albums, artists, playlists" aria-label="Search Spotify"><button>Search</button></form>
+<div id="splist"></div><div class="row"><button id="spout">Disconnect Spotify</button></div></div>
 <script>
 const $=i=>document.getElementById(i);
 function tick(){const n=new Date();$("clock").textContent=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Bangkok"});$("date").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Bangkok"})}
@@ -69,7 +82,7 @@ let mail="";try{mail=localStorage.getItem("cal")||""}catch{}
 function cal(){$("calwrap").hidden=!mail;$("cal").src=mail?"https://calendar.google.com/calendar/embed?mode=AGENDA&ctz=Asia%2FBangkok&showTitle=0&showPrint=0&showTabs=0&showNav=0&showDate=0&showTz=0&showCalendars=0&src="+encodeURIComponent(mail):"about:blank";$("setcal").textContent=mail?"Change calendar":"Add calendar"}
 $("setcal").onclick=()=>{const v=prompt("Your Google account email (leave empty to remove)",mail);if(v===null)return;mail=v.trim();try{localStorage.setItem("cal",mail)}catch{}cal()};
 setInterval(()=>mail&&cal(),9e5);
-cal();const show=id=>{for(const n of["coin","wfull","bfull","cfull"])$(n).hidden=n!==id};
+cal();const show=id=>{for(const n of["coin","wfull","bfull","cfull","spfull"])$(n).hidden=n!==id};
 function flip(){show("coin");$("side").textContent="Flipping…";clearTimeout(flip.t);flip.t=setTimeout(()=>$("side").textContent=crypto.getRandomValues(new Uint8Array(1))[0]&1?"Heads":"Tails",600)}
 $("flip").onclick=$("again").onclick=flip;
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>show());
@@ -102,29 +115,64 @@ $("calopen").onclick=()=>{show("cfull");$("calbig").src=$("cal").src.replace("mo
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mail){cal();if(!$("cfull").hidden)$("calbig").src=$("calbig").src}});
 const BACK=location.origin+location.pathname,keyget=k=>{try{return localStorage.getItem(k)||""}catch{return""}},keyset=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-let access="",expires=0,playing=false,refreshing=null,waitUntil=0,seen=0,timer;
+let now=null,access="",expires=0,playing=false,refreshing=null,waitUntil=0,seen=0,timer;
 async function login(){const id=(prompt("Spotify Client ID\nRedirect URI to add in Spotify: "+BACK,keyget("spid"))||"").trim();if(!id)return;
 const v=b64(crypto.getRandomValues(new Uint8Array(48))),st=b64(crypto.getRandomValues(new Uint8Array(12)));keyset("spid",id);keyset("spv",v);keyset("spst",st);
 const c=b64(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
-location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:id,response_type:"code",redirect_uri:BACK,state:st,code_challenge_method:"S256",code_challenge:c,scope:"user-read-playback-state user-modify-playback-state"})}
+location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:id,response_type:"code",redirect_uri:BACK,state:st,code_challenge_method:"S256",code_challenge:c,scope:"user-read-playback-state user-modify-playback-state user-library-read user-library-modify user-read-recently-played user-top-read playlist-read-private playlist-read-collaborative"})}
 async function token(body){const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",body:new URLSearchParams({client_id:keyget("spid"),...body})}),d=await r.json();
-if(!r.ok){if(d.error==="invalid_grant")disconnect();throw 0}access=d.access_token;expires=Date.now()+(d.expires_in-60)*1000;if(d.refresh_token)keyset("sprt",d.refresh_token)}
-function disconnect(){keyset("sprt","");access="";hideSp();label()}
-function label(){$("spbtn").textContent=keyget("sprt")?"Disconnect Spotify":"Connect Spotify"}
+if(!r.ok){if(d.error==="invalid_grant")disconnect();throw 0}access=d.access_token;if(d.scope)keyset("spsc",d.scope);expires=Date.now()+(d.expires_in-60)*1000;if(d.refresh_token)keyset("sprt",d.refresh_token)}
+function disconnect(){keyset("sprt","");keyset("spsc","");access="";now=null;show();hideSp();label()}
+function label(){$("spbtn").textContent=keyget("sprt")?"Spotify":"Connect Spotify"}
 function hideSp(){$("sp").hidden=true;document.body.classList.remove("playing")}
-async function api(path,method="GET"){if(!access||Date.now()>expires){refreshing=refreshing||token({grant_type:"refresh_token",refresh_token:keyget("sprt")}).finally(()=>refreshing=null);await refreshing}
-const r=await fetch("https://api.spotify.com/v1/me/player"+path,{method,headers:{Authorization:"Bearer "+access}});
+const api=(path,method)=>call("/me/player"+path,method);
+async function call(path,method="GET",body){if(!access||Date.now()>expires){refreshing=refreshing||token({grant_type:"refresh_token",refresh_token:keyget("sprt")}).finally(()=>refreshing=null);await refreshing}
+const r=await fetch("https://api.spotify.com/v1"+path,{method,headers:{Authorization:"Bearer "+access},body:body&&JSON.stringify(body)});
 if(r.status===401)access="";if(r.status===429)waitUntil=Date.now()+(+r.headers.get("Retry-After")||30)*1000;return r}
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 async function poll(){clearTimeout(timer);if(keyget("sprt")&&!document.hidden&&Date.now()>=waitUntil){try{const r=await api("?additional_types=track,episode");
-if(r.status===204)hideSp();else if(r.ok){const d=await r.json(),t=d.item;playing=d.is_playing;if(playing)seen=Date.now();
+if(r.status===204){now=null;hideSp();paint()}else if(r.ok){const d=await r.json(),t=d.item;playing=d.is_playing;now=d;paint();if(playing)seen=Date.now();
 if(!t||Date.now()-seen>6e5)hideSp();else{$("sptitle").textContent=t.name;$("spartist").textContent=t.artists?t.artists.map(a=>a.name).join(", "):t.show?.name||"";
 const img=(t.album||t).images?.[0]?.url||"";if($("spart").getAttribute("src")!==img)$("spart").setAttribute("src",img);
 $("spbar").value=d.progress_ms/t.duration_ms;$("spplay").innerHTML=playing?PAUSE:PLAY;$("sp").hidden=false;document.body.classList.add("playing")}}}catch{}}
 timer=setTimeout(poll,5000)}
 async function control(path,method){try{const r=await api(path,method);if(r.status===403)alert("Spotify refused this. Playback control needs Premium.");else if(r.status===404)alert("No active player. Start a song in Spotify first.")}catch{alert("Couldn't reach Spotify.")}setTimeout(poll,600)}
 $("spplay").onclick=()=>control(playing?"/pause":"/play","PUT");$("spnext").onclick=()=>control("/next","POST");$("spprev").onclick=()=>control("/previous","POST");
-$("spbtn").onclick=()=>{if(!keyget("sprt"))login();else if(confirm("Disconnect Spotify from this tablet?"))disconnect()};
+$("spbtn").onclick=()=>keyget("sprt")?openSpotify():login();
+$("sp").onclick=e=>{if(!e.target.closest("button"))openSpotify()};
+$("spout").onclick=()=>{if(confirm("Disconnect Spotify from this tablet?"))disconnect()};
+const say=t=>$("spmsg").textContent=t,clock=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0");
+let tab="",likedFor="",liked=false,asked=0;
+function openSpotify(){show("spfull");say(keyget("spsc").includes("user-library-modify")?"":"For all features, disconnect Spotify below and connect again.");paint();poll();open_(tab||"recent")}
+function paint(){if($("spfull").hidden)return;const t=now?.item;
+$("spname").textContent=t?t.name:"Nothing playing";$("spby").textContent=t?(t.artists?t.artists.map(a=>a.name).join(", "):t.show?.name||""):"Pick something below";
+const img=t?(t.album||t).images?.[0]?.url||"":"";if($("spbig").getAttribute("src")!==img)$("spbig").setAttribute("src",img);
+$("fplay").textContent=now?.is_playing?"Pause":"Play";$("spshuf").setAttribute("aria-pressed",!!now?.shuffle_state);
+const rp=now?.repeat_state||"off";$("sprep").textContent=rp==="track"?"Repeat one":rp==="context"?"Repeat all":"Repeat";$("sprep").setAttribute("aria-pressed",rp!=="off");
+if(t&&document.activeElement!==$("spseek"))$("spseek").value=now.progress_ms/t.duration_ms*1000;$("sptime").textContent=t?clock(now.progress_ms)+" / "+clock(t.duration_ms):"";
+if(document.activeElement!==$("spvol")&&now?.device)$("spvol").value=now.device.volume_percent??0;$("spvol").disabled=now?.device?.supports_volume===false;
+if(t&&t.uri!==likedFor){likedFor=t.uri;liked=false;showLike();call("/me/library/contains?uris="+encodeURIComponent(t.uri)).then(r=>r.ok?r.json():[]).then(a=>{if(likedFor===t.uri){liked=!!a[0];showLike()}}).catch(()=>{})}}
+function showLike(){$("splike").textContent=liked?"Liked":"Like";$("splike").setAttribute("aria-pressed",liked)}
+async function act(path,method,body,done){try{const r=await call(path,method,body);if(r.ok)say(done||"");else say(r.status===404?"No active player. Open Spotify on a device, or pick one under Devices.":r.status===403?"Spotify refused this. Check Premium, or disconnect and connect again.":"Spotify error "+r.status+". Try again.");return r.ok}catch{say("Couldn't reach Spotify.");return false}finally{setTimeout(poll,700)}}
+const P="/me/player";
+$("fplay").onclick=()=>act(P+(now?.is_playing?"/pause":"/play"),"PUT");$("fnext").onclick=()=>act(P+"/next","POST");$("fprev").onclick=()=>act(P+"/previous","POST");
+$("spshuf").onclick=()=>act(P+"/shuffle?state="+!now?.shuffle_state,"PUT");
+$("sprep").onclick=()=>act(P+"/repeat?state="+({off:"context",context:"track",track:"off"})[now?.repeat_state||"off"],"PUT");
+$("spseek").onchange=e=>{if(now?.item)act(P+"/seek?position_ms="+Math.round(e.target.value/1000*now.item.duration_ms),"PUT");e.target.blur()};
+$("spvol").onchange=e=>{act(P+"/volume?volume_percent="+e.target.value,"PUT");e.target.blur()};
+$("splike").onclick=async()=>{if(!likedFor)return;const u=likedFor,want=!liked;if(await act("/me/library?uris="+encodeURIComponent(u),want?"PUT":"DELETE",null,want?"Added to your library":"Removed from your library")){liked=want;showLike()}};
+function row(title,sub,img,buttons){const d=el("div"),m=el("div",title);d.className="item";if(img){const i=el("img");i.src=img;i.alt="";d.append(i)}m.append(el("small",sub));d.append(m);for(const[n,f]of buttons){const b=el("button",n);b.onclick=f;d.append(b)}$("splist").append(d)}
+const track=t=>row(t.name,(t.artists||[]).map(a=>a.name).join(", "),t.album?.images?.at(-1)?.url,[["Play",()=>act(P+"/play","PUT",t.type==="episode"||!t.album?{uris:[t.uri]}:{context_uri:t.album.uri,offset:{uri:t.uri}})],["Queue",()=>act(P+"/queue?uri="+encodeURIComponent(t.uri),"POST",null,"Added to queue")]]);
+const set=(x,kind)=>row(x.name,kind,x.images?.at(-1)?.url,[["Play",()=>act(P+"/play","PUT",{context_uri:x.uri})]]);
+async function get(path){const r=await call(path);if(!r.ok)throw r.status;return r.status===204?null:r.json()}
+async function open_(name){tab=name;const n=++asked;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===name));$("spform").hidden=name!=="search";const L=$("splist");L.textContent="";if(name==="search"&&!$("spq").value.trim())return;L.textContent="Loading…";
+try{const url={search:"/search?type=track,album,artist,playlist&limit=10&q="+encodeURIComponent($("spq").value.trim()),lists:"/me/playlists?limit=50",recent:P+"/recently-played?limit=30",top:"/me/top/tracks?limit=30",queue:P+"/queue",devices:P+"/devices"}[name];const d=await get(url);if(n!==asked)return;L.textContent="";
+if(name==="search"){(d.tracks?.items||[]).filter(Boolean).forEach(track);for(const[k,w]of[["albums","Album"],["artists","Artist"],["playlists","Playlist"]])(d[k]?.items||[]).filter(Boolean).forEach(x=>set(x,w))}
+else if(name==="lists")d.items.filter(Boolean).forEach(x=>set(x,"Playlist"));
+else if(name==="recent")d.items.forEach(x=>track(x.track));else if(name==="top")d.items.forEach(track);else if(name==="queue")(d.queue||[]).forEach(track);
+else d.devices.forEach(v=>row(v.name,v.type+(v.is_active?" · playing here":""),"",[["Use",async()=>{if(await act(P,"PUT",{device_ids:[v.id]},"Switched to "+v.name))setTimeout(()=>open_("devices"),1000)}]]));
+if(!L.children.length)L.textContent="Nothing here yet."}catch(e){if(n===asked)L.textContent=e===403?"No permission. Disconnect Spotify and connect again.":"Couldn't load this. Try again."}}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>open_(b.dataset.t));$("spform").onsubmit=e=>{e.preventDefault();$("spq").blur();open_("search")};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 (async()=>{const q=new URLSearchParams(location.search),code=q.get("code");
 if(code||q.get("error")){history.replaceState(null,"",BACK);if(code&&q.get("state")===keyget("spst")){try{await token({grant_type:"authorization_code",code,redirect_uri:BACK,code_verifier:keyget("spv")})}catch{alert("Spotify sign-in failed. Check the Client ID and Redirect URI.")}}else alert("Spotify sign-in was cancelled or didn't match. Try again.")}

@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Desk screen</title>
+<style>
+body{margin:0;min-height:100vh;background:#000;color:#eef;font-family:system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4vmin;padding:4vmin;box-sizing:border-box;text-align:center}
+#clock{font-size:22vmin;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.dim{color:#8aa}
+section{background:#10161c;border-radius:16px;padding:3vmin 5vmin;font-size:4.5vmin}
+b{font-size:9vmin;display:block;color:#ff8a4c}
+button{font:inherit;color:inherit;background:#22303a;border:0;border-radius:10px;padding:2vmin 4vmin;margin-top:2vmin}
+ul{list-style:none;padding:0;margin:1vmin 0;text-align:left}
+@media (orientation:landscape){body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;height:100vh;min-height:0;gap:3vmin;overflow:auto}
+body>div:first-child{grid-column:1/-1}#clock{font-size:16vmin}section{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:3.6vmin;padding:2vmin 3vmin}b{font-size:7vmin}ul{line-height:1.3}button{padding:1.5vmin 3vmin;margin-top:1vmin}}
+#cal{width:100%;min-width:0;height:45vh;flex:1;border:0;border-radius:8px;background:#fff}
+#calbox{width:100%;display:flex;flex-direction:column;align-items:center}
+@media (orientation:landscape){body{grid-template-columns:1fr 1.25fr 1.5fr}#calbox{width:auto;min-width:0;min-height:0}#cal{height:auto;min-height:0}}
+#cal{filter:invert(.92) hue-rotate(180deg)}
+#setcal{font-size:2.8vmin;padding:1vmin 2vmin;margin:1vmin 0 0;opacity:.7}
+@media (orientation:landscape){body{grid-template-columns:1fr 1.25fr 2fr;padding-bottom:7vmin}#calbox{padding:2vmin}#calbox>span{display:none}}
+.pop{position:fixed;inset:0;z-index:5;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto;font-size:4.5vmin}
+.pop[hidden]{display:none}nav{width:100%;display:flex;gap:3vmin;justify-content:center;font-size:4vmin}nav button{margin:0}
+@media (orientation:landscape){body{grid-template-columns:1fr 2fr;grid-template-rows:auto 1fr auto;padding-bottom:7vmin}nav{grid-column:1/-1}}
+#full{position:fixed;top:12px;right:12px;margin:0;padding:10px;line-height:0;opacity:.7}
+#icon svg{width:16vmin;height:16vmin;fill:none;stroke:#ff8a4c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#left{display:flex;flex-direction:column;gap:3vmin;min-width:0;min-height:0}#left>section{flex:1;padding:1.5vmin}
+#todo{display:flex;flex-direction:column;min-width:0;min-height:0;width:100%;box-sizing:border-box;padding:2vmin;font-size:3.6vmin}
+#add{display:flex;gap:1vmin;width:100%}#task{flex:1;min-width:0;font:inherit;color:inherit;background:#22303a;border:0;border-radius:10px;padding:1.5vmin}#add button{margin:0;padding:1.5vmin 2vmin}
+#tasks{width:100%;margin:1vmin 0 0;overflow:auto;flex:1;min-height:0;max-height:40vh}#tasks li{display:flex;align-items:center;gap:1vmin;margin-top:1vmin;overflow-wrap:anywhere}
+#tasks label{flex:1;display:flex;gap:1.5vmin;align-items:center;min-width:0}#tasks input{width:4vmin;height:4vmin;flex:none}#tasks .done span{text-decoration:line-through;opacity:.5}#tasks button{margin:0;padding:.5vmin 2vmin}
+@media (orientation:landscape){body{grid-template-columns:1fr 1.6fr 1.4fr}#icon svg{width:11vmin;height:11vmin}#left b{font-size:6vmin}#left section{font-size:3vmin;justify-content:center}#todo{justify-content:flex-start;align-items:stretch}#tasks{max-height:none}}
+.tap{cursor:pointer}#calwrap{position:relative;width:100%;flex:1;min-height:45vh;display:flex}#calwrap[hidden],.page[hidden]{display:none}#calwrap #cal{height:auto;min-height:0}#calopen{position:absolute;inset:0;margin:0;background:transparent}
+@media (orientation:landscape){#calwrap{min-height:0}}
+.page{position:fixed;inset:0;z-index:6;background:#000;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;box-sizing:border-box;font-size:16px}
+.page header{display:flex;justify-content:space-between;align-items:center;gap:8px}.page header b,.page b{display:inline;font-size:24px}.page h3{margin:0;text-align:left;color:#8aa}
+.page button,.page a{font-size:16px;margin:0;padding:10px 16px;background:#22303a;border-radius:10px;color:#eef;text-decoration:none;display:inline-block}
+.page button[aria-pressed=true]{background:#ff8a4c;color:#000}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid>div,.scroll>div{background:#10161c;border-radius:10px;padding:10px}.grid span{display:block;color:#8aa}.grid strong{font-size:22px}
+.scroll{display:flex;gap:8px;overflow-x:auto;flex:none}.scroll>div{min-width:66px}
+#wdays div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #22303a;padding:8px 0}#wdays span{flex:1}
+#graph svg{width:100%;height:auto;max-height:62vh}#calbig{flex:1;min-height:420px;width:100%;border:0;border-radius:8px;background:#fff;filter:invert(.92) hue-rotate(180deg)}
+</style></head><body>
+<div><div id="clock">--:--</div><div id="date" class="dim" style="font-size:5vmin"></div></div>
+<div id="left"><section id="wbox" class="tap" role="button" tabindex="0"><span class="dim">Phuket</span><span id="icon" style="font-size:14vmin;line-height:1.2" aria-hidden="true"></span><b id="temp">--</b><div id="sky">Loading weather…</div><div id="rain" class="dim"></div></section>
+<section id="bbox" class="tap" role="button" tabindex="0"><span class="dim">Bitcoin in USD</span><div id="btc" style="font-size:6vmin;font-weight:700">--</div><div id="chg" class="dim" style="font-size:3vmin">Loading…</div></section></div>
+<section id="calbox"><span class="dim">Calendar</span><div id="calwrap" hidden><iframe id="cal" title="Google Calendar"></iframe><button id="calopen" aria-label="Open calendar full screen"></button></div><button id="setcal">Add calendar</button></section>
+<button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<section id="todo"><span class="dim">To do</span><form id="add"><input id="task" aria-label="New task" placeholder="New task" maxlength="80" autocomplete="off"><button>Add</button></form><ul id="tasks"></ul></section>
+<nav><button id="flip">Flip coin</button></nav>
+<section id="coin" class="pop" hidden><b id="side" aria-live="polite"></b><div><button id="again">Flip again</button> <button data-close>Close</button></div></section>
+<div id="wfull" class="page" hidden><header><b>Phuket weather</b><button data-close>Close</button></header><div id="wnow" class="grid"></div><h3>Next 24 hours</h3><div id="whours" class="scroll"></div><h3>7 days</h3><div id="wdays"></div></div>
+<div id="bfull" class="page" hidden><header><b>Bitcoin in USD</b><button data-close>Close</button></header><div id="ranges"><button data-d="1">24 hours</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="365">1 year</button></div><p id="binfo"></p><div id="graph"></div></div>
+<div id="cfull" class="page" hidden><header><b>Calendar</b><span><a href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Add event</a> <a href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Edit events</a> <button data-close>Close</button></span></header><iframe id="calbig" title="Google Calendar, full screen"></iframe></div>
+<script>
+const $=i=>document.getElementById(i);
+function tick(){const n=new Date();$("clock").textContent=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Bangkok"});$("date").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Bangkok"})}
+const sky=c=>c===0?"Clear":c<=3?"Cloudy":c<=48?"Fog":c<=67?"Rain":c<=82?"Showers":c>=95?"Thunderstorm":"Mixed";
+let got="";
+const CLOUD='<path d="M7 17h10a3.5 3.5 0 0 0 .5-7A5.5 5.5 0 0 0 7 9.500 3.800 3.800 0 0 0 7 17z"/>';
+function icon(c,night){const d=c===0?(night?'<path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'):CLOUD+(c>=95?'<path d="M13 17l-2 3h2.500l-2 3"/>':c>=51?'<path d="M8 20l-1 2M12 20l-1 2M16 20l-1 2"/>':c>=45?'<path d="M5 20h14M8 23h8"/>':'');return'<svg viewBox="0 0 24 24">'+d+'</svg>'}
+async function weather(){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=7.88&longitude=98.39&current=temperature_2m,weather_code,is_day&daily=precipitation_probability_max&timezone=Asia%2FBangkok&forecast_days=1");if(!r.ok)throw 0;const d=await r.json();const c=d.current.weather_code,night=d.current.is_day===0;$("icon").innerHTML=icon(c,night);$("temp").textContent=Math.round(d.current.temperature_2m)+"°C";$("sky").textContent=sky(d.current.weather_code);got=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("rain").textContent="Rain chance today "+d.daily.precipitation_probability_max[0]+"% · updated "+got}catch{$("sky").textContent=got?"Offline, showing "+got+" reading":"Weather unavailable"}}
+let lock;async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch{}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){awake();weather()}});
+$("full").onclick=()=>{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.("landscape")).catch(()=>{});awake()};
+let mail="";try{mail=localStorage.getItem("cal")||""}catch{}
+function cal(){$("calwrap").hidden=!mail;$("cal").src=mail?"https://calendar.google.com/calendar/embed?mode=AGENDA&ctz=Asia%2FBangkok&showTitle=0&showPrint=0&showTabs=0&showNav=0&showDate=0&showTz=0&showCalendars=0&src="+encodeURIComponent(mail):"about:blank";$("setcal").textContent=mail?"Change calendar":"Add calendar"}
+$("setcal").onclick=()=>{const v=prompt("Your Google account email (leave empty to remove)",mail);if(v===null)return;mail=v.trim();try{localStorage.setItem("cal",mail)}catch{}cal()};
+setInterval(()=>mail&&cal(),9e5);
+cal();const show=id=>{for(const n of["coin","wfull","bfull","cfull"])$(n).hidden=n!==id};
+function flip(){show("coin");$("side").textContent="Flipping…";clearTimeout(flip.t);flip.t=setTimeout(()=>$("side").textContent=crypto.getRandomValues(new Uint8Array(1))[0]&1?"Heads":"Tails",600)}
+$("flip").onclick=$("again").onclick=flip;
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>show());
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem("tasks"))||[]}catch{}
+function todo(){try{localStorage.setItem("tasks",JSON.stringify(tasks))}catch{}const L=$("tasks");L.textContent="";tasks.forEach((t,i)=>{const li=document.createElement("li"),l=document.createElement("label"),c=document.createElement("input"),n=document.createElement("span"),x=document.createElement("button");li.className=t.done?"done":"";c.type="checkbox";c.checked=t.done;c.onchange=()=>{t.done=c.checked;todo()};n.textContent=t.text;x.textContent="×";x.setAttribute("aria-label","Delete "+t.text);x.onclick=()=>{tasks.splice(i,1);todo()};l.append(c,n);li.append(l,x);L.append(li)})}
+$("add").onsubmit=e=>{e.preventDefault();const v=$("task").value.trim();if(!v)return;tasks.push({text:v,done:false});$("task").value="";todo()};
+let btcAt="";
+async function btc(){try{const r=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true");if(!r.ok)throw 0;const d=(await r.json()).bitcoin;$("btc").textContent="$"+Math.round(d.usd).toLocaleString("en-US");const g=d.usd_24h_change;btcAt=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("chg").textContent=(g>=0?"▲ ":"▼ ")+Math.abs(g).toFixed(1)+"% in 24h · "+btcAt}catch{$("chg").textContent=btcAt?"Not updating, price from "+btcAt:"Price unavailable"}}
+todo();btc();setInterval(btc,3e5);
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const tap=(id,f)=>{$(id).onclick=f;$(id).onkeydown=e=>{if(e.key==="Enter")f()}};
+const uvWord=u=>u<3?"Low":u<6?"Moderate":u<8?"High":u<11?"Very high":"Extreme";
+async function fullWeather(){show("wfull");const N=$("wnow"),H=$("whours"),D=$("wdays");N.textContent="Loading…";H.textContent=D.textContent="";
+try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=7.88&longitude=98.39&timezone=Asia%2FBangkok&forecast_days=7&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,uv_index,weather_code&hourly=temperature_2m,precipitation_probability,uv_index,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,sunrise,sunset");if(!r.ok)throw 0;const d=await r.json(),c=d.current,y=d.daily,h=d.hourly;N.textContent="";
+for(const[k,v]of[["Now",Math.round(c.temperature_2m)+"°C, "+sky(c.weather_code)],["Feels like",Math.round(c.apparent_temperature)+"°C"],["UV now",c.uv_index.toFixed(1)+" "+uvWord(c.uv_index)],["UV max today",y.uv_index_max[0].toFixed(1)+" "+uvWord(y.uv_index_max[0])],["Humidity",c.relative_humidity_2m+"%"],["Wind",Math.round(c.wind_speed_10m)+" km/h"],["Rain today",y.precipitation_sum[0]+" mm, "+y.precipitation_probability_max[0]+"%"],["Sunrise / sunset",y.sunrise[0].slice(11)+" / "+y.sunset[0].slice(11)]]){const b=el("div");b.append(el("span",k),el("strong",v));N.append(b)}
+const start=Math.max(0,h.time.findIndex(t=>t>=c.time.slice(0,13)));
+for(let i=start;i<start+24&&i<h.time.length;i++){const b=el("div");b.append(el("div",h.time[i].slice(11)),el("strong",Math.round(h.temperature_2m[i])+"°"),el("div","Rain "+h.precipitation_probability[i]+"%"),el("div","UV "+Math.round(h.uv_index[i])));H.append(b)}
+y.time.forEach((t,i)=>{const row=el("div");row.append(el("span",new Date(t+"T12:00:00+07:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Bangkok"})),el("span",sky(y.weather_code[i])),el("span","Rain "+y.precipitation_probability_max[i]+"%"),el("span",Math.round(y.temperature_2m_min[i])+"° to "+Math.round(y.temperature_2m_max[i])+"°"));D.append(row)})}catch{N.textContent="Couldn't load the forecast. Close and try again."}}
+const money=v=>"$"+Math.round(v).toLocaleString("en-US"),cache={};let range=7;
+async function graph(days){range=days;show("bfull");document.querySelectorAll("[data-d]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===days));$("binfo").textContent="Loading…";$("graph").textContent="";
+try{let c=cache[days];if(!c||Date.now()-c.at>3e5){const r=await fetch("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days="+days);if(!r.ok)throw 0;c=cache[days]={at:Date.now(),p:(await r.json()).prices}}if(range!==days)return;
+const p=c.p,v=p.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),t0=p[0][0],t1=p[p.length-1][0],g=(v[v.length-1]/v[0]-1)*100;
+$("binfo").textContent=money(v[v.length-1])+" · "+(g>=0?"up ":"down ")+Math.abs(g).toFixed(1)+"% · high "+money(hi)+" · low "+money(lo);
+const when=t=>new Date(t).toLocaleString("en-GB",days===1?{hour:"2-digit",minute:"2-digit"}:{day:"numeric",month:"short",year:days===365?"2-digit":undefined});
+const pts=p.map(x=>(10+(x[0]-t0)/(t1-t0||1)*780).toFixed(1)+","+(30+(hi-x[1])/(hi-lo||1)*300).toFixed(1)).join(" ");
+$("graph").innerHTML='<svg viewBox="0 0 800 370" role="img" aria-label="Bitcoin price graph"><polyline fill="none" stroke="#ff8a4c" stroke-width="2.5" points="'+pts+'"/><g fill="#8aa" font-size="15"><text x="10" y="18">'+money(hi)+'</text><text x="10" y="350">'+money(lo)+'</text><text x="10" y="368">'+when(t0)+'</text><text x="790" y="368" text-anchor="end">'+when(t1)+'</text></g></svg>'}catch{if(range===days)$("binfo").textContent="Couldn't load the graph. Wait a minute and try again."}}
+tap("wbox",fullWeather);tap("bbox",()=>graph(range));
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>graph(+b.dataset.d));
+$("calopen").onclick=()=>{show("cfull");$("calbig").src=$("cal").src.replace("mode=AGENDA","mode=MONTH").replace("showNav=0&showDate=0","showNav=1&showDate=1").replace("showTabs=0","showTabs=1")};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mail){cal();if(!$("cfull").hidden)$("calbig").src=$("calbig").src}});
+tick();weather();awake();setInterval(tick,1000);setInterval(weather,9e5);
+</script></body></html>

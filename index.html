@@ -55,7 +55,7 @@ body.playing{padding-bottom:96px!important}
 #spnow .row button{border-radius:50%}#spnow #fplay{width:68px;height:68px;background:#1db954;color:#000}#fplay svg{width:32px;height:32px}
 #spnow button[aria-pressed=true]{background:#1db954;color:#000}#splike[aria-pressed=true] svg{fill:currentColor}.vol{width:100%}.vol input{flex:1;min-width:0}
 #spside{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
-#sptabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#sptabs button{flex-direction:column;font-size:12px;min-width:0;padding:6px 2px;overflow:hidden}#sptabs span{line-height:0}
+#sptabs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#sptabs button{flex-direction:column;font-size:12px;min-width:0;padding:6px 2px;overflow:hidden}#sptabs span{line-height:0}
 #spform{display:flex;gap:8px}#splist{flex:1;min-height:0;overflow:auto}
 #spfull .item .main{flex:1;min-width:0;justify-content:flex-start;gap:10px;background:none;text-align:left;font:inherit;padding:4px 0}
 .item .main>span{min-width:0;overflow-wrap:anywhere}.item .main>svg{flex:none}
@@ -79,7 +79,7 @@ body.playing{padding-bottom:96px!important}
 <input id="spseek" type="range" min="0" max="1000" value="0" aria-label="Position in song"><span id="sptime"></span>
 <div class="row"><button id="spshuf" data-i="shuffle" aria-label="Shuffle"></button><button id="fprev" data-i="prev" aria-label="Previous song"></button><button id="fplay" data-i="play" aria-label="Play"></button><button id="fnext" data-i="next" aria-label="Next song"></button><button id="sprep" data-i="repeat" aria-label="Repeat"></button></div>
 <div class="row vol"><button id="splike" data-i="heart" aria-label="Like"></button><span data-i="volume"></span><input id="spvol" type="range" min="0" max="100" aria-label="Volume"></div></div>
-<div id="spside"><div id="sptabs"><button data-t="search"><span data-i="search"></span>Search</button><button data-t="lists"><span data-i="list"></span>Playlists</button><button data-t="recent"><span data-i="clock"></span>Recent</button><button data-t="top"><span data-i="star"></span>Top</button><button data-t="queue"><span data-i="queue"></span>Queue</button><button data-t="devices"><span data-i="device"></span>Devices</button></div>
+<div id="spside"><div id="sptabs"><button data-t="search"><span data-i="search"></span>Search</button><button data-t="liked"><span data-i="heart"></span>Liked</button><button data-t="lists"><span data-i="list"></span>Playlists</button><button data-t="recent"><span data-i="clock"></span>Recent</button><button data-t="top"><span data-i="star"></span>Top</button><button data-t="queue"><span data-i="queue"></span>Queue</button><button data-t="devices"><span data-i="device"></span>Devices</button></div>
 <form id="spform" hidden><input id="spq" type="search" placeholder="Search Spotify" aria-label="Search Spotify"><button data-i="search" aria-label="Search"></button></form>
 <div id="splist"></div></div></div></div>
 <script>
@@ -189,8 +189,15 @@ if(queue){const b=el("button");b.innerHTML=ico("queue");b.setAttribute("aria-lab
 const track=t=>row(t.name,(t.artists||[]).map(a=>a.name).join(", "),t.album?.images?.at(-1)?.url,()=>act(P+"/play","PUT",t.type==="episode"||!t.album?{uris:[t.uri]}:{context_uri:t.album.uri,offset:{uri:t.uri}}),"Play",()=>act(P+"/queue?uri="+encodeURIComponent(t.uri),"POST",null,"Added to queue"));
 const set=(x,kind)=>row(x.name,kind,x.images?.at(-1)?.url,()=>act(P+"/play","PUT",{context_uri:x.uri}),"Play");
 async function get(path){const r=await call(path);if(!r.ok)throw r.status;return r.status===204?null:r.json()}
+async function likedPage(offset,uris,n){const d=await get("/me/tracks?limit=50&offset="+offset);if(n!==asked)return;const L=$("splist"),items=d.items.map(x=>x.track).filter(t=>t&&!t.is_local);
+const start=uri=>act(P+"/play","PUT",{uris:uris.slice(Math.max(0,uris.indexOf(uri))).slice(0,100),offset:{position:0}});
+if(!offset&&items.length)row("Play liked songs",d.total+" songs","",()=>start(uris[0]),"Play");
+for(const t of items){uris.push(t.uri);row(t.name,(t.artists||[]).map(a=>a.name).join(", "),t.album?.images?.at(-1)?.url,()=>start(t.uri),"Play",()=>act(P+"/queue?uri="+encodeURIComponent(t.uri),"POST",null,"Added to queue"))}
+if(d.next){const b=el("button","Load more");b.onclick=async()=>{b.disabled=true;try{await likedPage(offset+50,uris,n);b.remove()}catch{b.disabled=false;say("Couldn't load more. Try again.")}};L.append(b)}
+if(!L.children.length)L.textContent="No liked songs yet."}
 async function open_(name){tab=name;const n=++asked;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===name));$("spform").hidden=name!=="search";const L=$("splist");L.textContent="";if(name==="search"&&!$("spq").value.trim())return;L.textContent="Loading…";
-try{const url={search:"/search?type=track,album,artist,playlist&limit=10&q="+encodeURIComponent($("spq").value.trim()),lists:"/me/playlists?limit=50",recent:P+"/recently-played?limit=30",top:"/me/top/tracks?limit=30",queue:P+"/queue",devices:P+"/devices"}[name];const d=await get(url);if(n!==asked)return;L.textContent="";
+try{if(name==="liked"){L.textContent="";await likedPage(0,[],n);return}
+const url={search:"/search?type=track,album,artist,playlist&limit=10&q="+encodeURIComponent($("spq").value.trim()),lists:"/me/playlists?limit=50",recent:P+"/recently-played?limit=30",top:"/me/top/tracks?limit=30",queue:P+"/queue",devices:P+"/devices"}[name];const d=await get(url);if(n!==asked)return;L.textContent="";
 if(name==="search"){(d.tracks?.items||[]).filter(Boolean).forEach(track);for(const[k,w]of[["albums","Album"],["artists","Artist"],["playlists","Playlist"]])(d[k]?.items||[]).filter(Boolean).forEach(x=>set(x,w))}
 else if(name==="lists")d.items.filter(Boolean).forEach(x=>set(x,"Playlist"));
 else if(name==="recent")d.items.forEach(x=>track(x.track));else if(name==="top")d.items.forEach(track);else if(name==="queue")(d.queue||[]).forEach(track);

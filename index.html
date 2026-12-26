@@ -9,12 +9,9 @@ button{font:inherit;color:inherit;background:#22303a;border:0;border-radius:10px
 ul{list-style:none;padding:0;margin:1vmin 0;text-align:left}
 @media (orientation:landscape){body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;height:100vh;min-height:0;gap:3vmin;overflow:auto}
 body>div:first-child{grid-column:1/-1}#clock{font-size:16vmin}section{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:3.6vmin;padding:2vmin 3vmin}b{font-size:7vmin}ul{line-height:1.3}button{padding:1.5vmin 3vmin;margin-top:1vmin}}
-#cal{width:100%;min-width:0;height:45vh;flex:1;border:0;border-radius:8px;background:#fff}
 #calbox{width:100%;display:flex;flex-direction:column;align-items:center}
-@media (orientation:landscape){body{grid-template-columns:1fr 1.25fr 1.5fr}#calbox{width:auto;min-width:0;min-height:0}#cal{height:auto;min-height:0}}
-#cal{filter:invert(.92) hue-rotate(180deg)}
-#setcal{font-size:2.8vmin;padding:1vmin 2vmin;margin:1vmin 0 0;opacity:.7}
-@media (orientation:landscape){body{grid-template-columns:1fr 1.25fr 2fr;padding-bottom:7vmin}#calbox{padding:2vmin}#calbox>span{display:none}}
+@media (orientation:landscape){body{grid-template-columns:1fr 1.25fr 1.5fr}#calbox{width:auto;min-width:0;min-height:0}}
+@media (orientation:landscape){body{grid-template-columns:1fr 1.25fr 2fr;padding-bottom:7vmin}#calbox{padding:2vmin}}
 .pop{position:fixed;inset:0;z-index:5;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto;font-size:4.5vmin}
 .pop[hidden]{display:none}nav{width:100%;display:flex;gap:3vmin;justify-content:center;font-size:4vmin}nav button{margin:0}
 @media (orientation:landscape){body{grid-template-columns:1fr 2fr;grid-template-rows:auto 1fr;padding-bottom:7vmin}nav{grid-column:1/-1}}
@@ -26,8 +23,7 @@ body>div:first-child{grid-column:1/-1}#clock{font-size:16vmin}section{align-self
 #tasks{width:100%;margin:1vmin 0 0;overflow:auto;flex:1;min-height:0;max-height:40vh}#tasks li{display:flex;align-items:center;gap:1vmin;margin-top:1vmin;overflow-wrap:anywhere}
 #tasks label{flex:1;display:flex;gap:1.5vmin;align-items:center;min-width:0}#tasks input{width:4vmin;height:4vmin;flex:none}#tasks .done span{text-decoration:line-through;opacity:.5}#tasks button{margin:0;padding:.5vmin 2vmin}
 @media (orientation:landscape){body{grid-template-columns:1fr 1.6fr 1.4fr}#icon svg{width:11vmin;height:11vmin}#left b{font-size:6vmin}#left section{font-size:3vmin;justify-content:center}#todo{justify-content:flex-start;align-items:stretch}#tasks{max-height:none}}
-.tap{cursor:pointer}#calwrap{position:relative;width:100%;flex:1;min-height:45vh;display:flex}#calwrap[hidden],.page[hidden]{display:none}#calwrap #cal{height:auto;min-height:0}#calopen{position:absolute;inset:0;margin:0;background:transparent}
-@media (orientation:landscape){#calwrap{min-height:0}}
+.tap{cursor:pointer}.page[hidden]{display:none}
 .page{position:fixed;inset:0;z-index:6;background:#000;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;box-sizing:border-box;font-size:16px}
 .page header{display:flex;justify-content:space-between;align-items:center;gap:8px}.page header b,.page b{display:inline;font-size:24px}.page h3{margin:0;text-align:left;color:#8aa}
 .page button,.page a{font-size:16px;margin:0;padding:10px 16px;background:#22303a;border-radius:10px;color:#eef;text-decoration:none;display:inline-block}
@@ -81,11 +77,13 @@ html,body{overscroll-behavior:none}#clock{cursor:pointer}
 @media (orientation:portrait){#wcols{grid-template-columns:1fr}}
 #wcols[hidden]{display:none}
 #coin{z-index:8}
+#calbox{justify-content:center;text-align:center;gap:1.5vmin;box-sizing:border-box;overflow:hidden}#evtitle{font-size:6vmin;overflow-wrap:anywhere}#evwhen{font-size:3.6vmin}#evin{font-size:4.5vmin;color:#ff8a4c}#setcal{font-size:3.6vmin}#setcal[hidden]{display:none}
+#sp{display:grid;grid-template-columns:56px minmax(0,1fr) 52px 52px 52px minmax(0,1fr) 56px}#spart{grid-column:1;grid-row:1}#spinfo{grid-column:2;grid-row:1}#spprev{grid-column:3;grid-row:1}#spplay{grid-column:4;grid-row:1}#spnext{grid-column:5;grid-row:1}
 </style></head><body>
 <div><div id="clock" role="button" tabindex="0" aria-label="Open clock app">--:--</div><div id="date" class="dim" style="font-size:5vmin"></div></div>
 <div id="left"><section id="wbox" class="tap" role="button" tabindex="0"><span class="dim">Phuket</span><span id="icon" style="font-size:14vmin;line-height:1.2" aria-hidden="true"></span><b id="temp">--</b><div id="sky">Loading weather…</div><div id="rain" class="dim"></div></section>
 <section id="bbox" class="tap" role="button" tabindex="0"><span class="dim">Bitcoin in USD</span><div id="btc" style="font-size:6vmin;font-weight:700">--</div><div id="chg" class="dim" style="font-size:3vmin">Loading…</div></section></div>
-<section id="calbox"><span class="dim">Calendar</span><div id="calwrap" hidden><iframe id="cal" title="Google Calendar"></iframe><button id="calopen" aria-label="Open calendar full screen"></button></div><button id="setcal">Add calendar</button></section>
+<section id="calbox" class="tap" role="button" tabindex="0"><span class="dim">Next event</span><strong id="evtitle">Not set up</strong><span id="evwhen"></span><span id="evin"></span><button id="setcal">Set up</button></section>
 <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <section id="todo"><span class="dim">To do</span><form id="add"><input id="task" aria-label="New task" placeholder="New task" maxlength="80" autocomplete="off"><button>Add</button></form><ul id="tasks"></ul></section>
 <section id="coin" class="pop" hidden><b id="side" aria-live="polite"></b><div><button id="again">Flip again</button> <button data-close>Close</button></div></section>
@@ -95,7 +93,7 @@ html,body{overscroll-behavior:none}#clock{cursor:pointer}
 <div id="bfull" class="page" hidden><header><b>Crypto markets</b><button data-close>Close</button></header><div id="mk"><div id="coins"></div>
 <div id="view"><div id="quote"><strong id="qname"></strong><span id="qprice">--</span><span id="qchg"></span></div><div id="stats"></div>
 <div id="ranges"></div><p id="binfo"></p><div id="graph"></div></div></div></div>
-<div id="cfull" class="page" hidden><header><b>Calendar</b><span><a href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Add event</a> <a href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Edit events</a> <button data-close>Close</button></span></header><iframe id="calbig" title="Google Calendar, full screen"></iframe></div>
+<div id="cfull" class="page" hidden><header><b>Calendar</b><span><a href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Add event</a> <a href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Edit events</a> <button id="calset">Settings</button> <button data-close>Close</button></span></header><iframe id="calbig" title="Google Calendar, full screen"></iframe></div>
 <aside id="sp" hidden><img id="spart" alt=""><div id="spinfo"><strong id="sptitle"></strong><span id="spartist"></span><progress id="spbar" max="1" value="0"></progress></div>
 <button id="spprev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button id="spplay" aria-label="Play or pause"></button><button id="spnext" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></aside>
 <div id="spfull" class="page" hidden><header><b>Spotify</b><span><button id="spout">Disconnect</button> <button data-close data-i="close" aria-label="Close"></button></span></header><p id="spmsg" role="status"></p>
@@ -125,11 +123,20 @@ async function weather(){try{const r=await fetch("https://api.open-meteo.com/v1/
 let lock;async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch{}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){awake();weather()}});
 $("full").onclick=()=>{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.("landscape")).catch(()=>{});awake()};
-let mail="";try{mail=localStorage.getItem("cal")||""}catch{}
-function cal(){$("calwrap").hidden=!mail;$("cal").src=mail?"https://calendar.google.com/calendar/embed?mode=AGENDA&ctz=Asia%2FBangkok&showTitle=0&showPrint=0&showTabs=0&showNav=0&showDate=0&showTz=0&showCalendars=0&src="+encodeURIComponent(mail):"about:blank";$("setcal").textContent=mail?"Change calendar":"Add calendar"}
-$("setcal").onclick=()=>{const v=prompt("Your Google account email (leave empty to remove)",mail);if(v===null)return;mail=v.trim();try{localStorage.setItem("cal",mail)}catch{}cal()};
-setInterval(()=>mail&&cal(),9e5);
-cal();const show=id=>{for(const n of["coin","wfull","bfull","cfull","spfull","apps","clockp"])$(n).hidden=n!==id};
+let mail="",feed="",events=[],evState="";try{mail=localStorage.getItem("cal")||"";feed=localStorage.getItem("calfeed")||""}catch{}
+const weekUrl=()=>"https://calendar.google.com/calendar/embed?mode=WEEK&wkst=2&ctz=Asia%2FBangkok&showTitle=0&showPrint=0&showTz=0&showCalendars=0&src="+encodeURIComponent(mail);
+function drawEvent(){$("setcal").hidden=!!feed;if(!feed){$("evtitle").textContent="Not set up";$("evwhen").textContent=$("evin").textContent="";return}
+const t=Date.now(),e=events.find(x=>!x.allDay&&x.end>t)||events.find(x=>x.end>t);
+if(!e){$("evtitle").textContent=evState==="ok"?"Nothing coming up":evState==="error"?"Couldn't load events":"Loading…";$("evwhen").textContent=$("evin").textContent="";return}
+const tz={timeZone:"Asia/Bangkok"},day=new Date(e.start).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",...tz}),hm=v=>new Date(v).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",...tz});
+$("evtitle").textContent=e.title||"(No title)";$("evwhen").textContent=e.allDay?day+" · all day":day+" · "+hm(e.start)+" to "+hm(e.end);
+const m=Math.ceil((e.start-t)/6e4);$("evin").textContent=(evState==="error"?"Not updating · ":"")+(m<=0?"Now":m<60?"in "+m+" min":m<1440?"in "+Math.floor(m/60)+"h "+m%60+"m":"in "+Math.floor(m/1440)+(m<2880?" day":" days"))}
+async function loadEvents(){if(!feed)return;const url=feed;try{const r=await fetch(url);if(!r.ok)throw 0;const d=await r.json();if(!Array.isArray(d.events))throw 0;if(url!==feed)return;events=d.events;evState="ok"}catch{evState="error"}drawEvent()}
+function setup(){const m=prompt("Your Google account email, for the week view",mail);if(m===null)return;mail=m.trim();const f=prompt("Next event script link (ends in /exec)",feed);if(f!==null){const v=f.trim();if(v&&!v.startsWith("https://script.google.com/"))alert("That link should start with https://script.google.com/");else{if(v!==feed){events=[];evState=""}feed=v}}
+try{localStorage.setItem("cal",mail);localStorage.setItem("calfeed",feed)}catch{}drawEvent();loadEvents();if(!$("cfull").hidden)$("calbig").src=mail?weekUrl():"about:blank"}
+$("setcal").onclick=e=>{e.stopPropagation();setup()};$("calset").onclick=setup;
+setInterval(loadEvents,3e5);setInterval(drawEvent,3e4);drawEvent();loadEvents();
+const show=id=>{for(const n of["coin","wfull","bfull","cfull","spfull","apps","clockp"])$(n).hidden=n!==id};
 function flip(){show("coin");$("side").textContent="Flipping…";clearTimeout(flip.t);flip.t=setTimeout(()=>$("side").textContent=crypto.getRandomValues(new Uint8Array(1))[0]&1?"Heads":"Tails",600)}
 $("flip").onclick=$("again").onclick=flip;
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>show());
@@ -174,8 +181,8 @@ const svg=$("graph").firstChild;svg.onpointerdown=svg.onpointermove=e=>{const r=
 function openMarkets(){show("bfull");drawCoins();quote();chart();prices();clearInterval(market);market=setInterval(()=>{if($("bfull").hidden)return clearInterval(market);if(!document.hidden){prices();chart()}},15000)}
 RANGES.forEach(([n],i)=>{const b=el("button",n);b.onclick=()=>{range=i;$("graph").textContent="";chart()};$("ranges").append(b)});
 tap("wbox",fullWeather);tap("bbox",openMarkets);
-$("calopen").onclick=()=>{show("cfull");$("calbig").src=$("cal").src.replace("mode=AGENDA","mode=MONTH").replace("showNav=0&showDate=0","showNav=1&showDate=1").replace("showTabs=0","showTabs=1")};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mail){cal();if(!$("cfull").hidden)$("calbig").src=$("calbig").src}});
+tap("calbox",()=>{if(!mail)return setup();show("cfull");$("calbig").src=weekUrl()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadEvents();if(!$("cfull").hidden&&mail)$("calbig").src=weekUrl()}});
 const BACK=location.origin+location.pathname,keyget=k=>{try{return localStorage.getItem(k)||""}catch{return""}},keyset=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 let now=null,access="",expires=0,playing=false,refreshing=null,waitUntil=0,seen=0,timer;

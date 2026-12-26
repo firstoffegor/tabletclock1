@@ -66,6 +66,13 @@ html,body{overscroll-behavior:none}#clock{cursor:pointer}
 .page input[type=time],.page input[type=number]{font:inherit;font-size:22px;color:#eef;color-scheme:dark;background:#22303a;border:0;border-radius:10px;padding:8px}.page input[type=number]{width:80px}
 #allist{width:100%;max-width:420px}#allist div{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #22303a}#allist strong{flex:1;font-size:32px;text-align:left}.hint{color:#8aa;margin:0}
 #ring{z-index:9;align-items:center;justify-content:center;background:#3a1606}#ring b{font-size:12vmin}.page #ringstop{font-size:28px;padding:20px 60px}
+#spbtn{position:fixed;top:12px;right:64px;margin:0;padding:10px;line-height:0;color:#1db954;z-index:1}
+#bfull{gap:8px}#mk{flex:1;min-height:0;display:grid;grid-template-columns:220px 1fr;gap:12px}#coins{overflow:auto;min-height:0}
+.page #coins button{display:flex;width:100%;justify-content:space-between;text-align:left;margin-bottom:4px;padding:8px 10px;background:#10161c;color:#eef}.page #coins button[aria-pressed=true]{background:#2b3a46;color:#eef}#coins small{display:block;color:#8aa;font-size:12px}#coins span:last-child{text-align:right}
+#view{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}#quote{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}#qprice{font-size:30px;font-weight:700}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;color:#8aa;font-size:12px}#stats b{display:block!important;font-size:15px!important;color:#eef}#ranges{display:flex;gap:6px}.page #ranges button{padding:6px 14px}
+#binfo{margin:0;font-size:12px;color:#8aa;min-height:1.4em}#graph svg{touch-action:none;width:100%;height:auto;max-height:none}
+@media (orientation:portrait){#mk{grid-template-columns:1fr;grid-template-rows:180px auto}}
 </style></head><body>
 <div><div id="clock" role="button" tabindex="0" aria-label="Open clock app">--:--</div><div id="date" class="dim" style="font-size:5vmin"></div></div>
 <div id="left"><section id="wbox" class="tap" role="button" tabindex="0"><span class="dim">Phuket</span><span id="icon" style="font-size:14vmin;line-height:1.2" aria-hidden="true"></span><b id="temp">--</b><div id="sky">Loading weather…</div><div id="rain" class="dim"></div></section>
@@ -73,10 +80,13 @@ html,body{overscroll-behavior:none}#clock{cursor:pointer}
 <section id="calbox"><span class="dim">Calendar</span><div id="calwrap" hidden><iframe id="cal" title="Google Calendar"></iframe><button id="calopen" aria-label="Open calendar full screen"></button></div><button id="setcal">Add calendar</button></section>
 <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <section id="todo"><span class="dim">To do</span><form id="add"><input id="task" aria-label="New task" placeholder="New task" maxlength="80" autocomplete="off"><button>Add</button></form><ul id="tasks"></ul></section>
-<nav><button id="flip">Flip coin</button><button id="openapps">Apps</button></nav>
+<button id="spbtn" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/></svg></button>
+<nav><button id="flip">Flip coin</button></nav>
 <section id="coin" class="pop" hidden><b id="side" aria-live="polite"></b><div><button id="again">Flip again</button> <button data-close>Close</button></div></section>
 <div id="wfull" class="page" hidden><header><b>Phuket weather</b><button data-close>Close</button></header><div id="wnow" class="grid"></div><h3>Next 24 hours</h3><div id="whours" class="scroll"></div><h3>7 days</h3><div id="wdays"></div></div>
-<div id="bfull" class="page" hidden><header><b>Bitcoin in USD</b><button data-close>Close</button></header><div id="ranges"><button data-d="1">24 hours</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="365">1 year</button></div><p id="binfo"></p><div id="graph"></div></div>
+<div id="bfull" class="page" hidden><header><b>Crypto markets</b><button data-close>Close</button></header><div id="mk"><div id="coins"></div>
+<div id="view"><div id="quote"><strong id="qname"></strong><span id="qprice">--</span><span id="qchg"></span></div><div id="stats"></div>
+<div id="ranges"></div><p id="binfo"></p><div id="graph"></div></div></div></div>
 <div id="cfull" class="page" hidden><header><b>Calendar</b><span><a href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Add event</a> <a href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Edit events</a> <button data-close>Close</button></span></header><iframe id="calbig" title="Google Calendar, full screen"></iframe></div>
 <aside id="sp" hidden><img id="spart" alt=""><div id="spinfo"><strong id="sptitle"></strong><span id="spartist"></span><progress id="spbar" max="1" value="0"></progress></div>
 <button id="spprev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button id="spplay" aria-label="Play or pause"></button><button id="spnext" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></aside>
@@ -88,9 +98,6 @@ html,body{overscroll-behavior:none}#clock{cursor:pointer}
 <div id="spside"><div id="sptabs"><button data-t="search"><span data-i="search"></span>Search</button><button data-t="liked"><span data-i="heart"></span>Liked</button><button data-t="lists"><span data-i="list"></span>Playlists</button><button data-t="recent"><span data-i="clock"></span>Recent</button><button data-t="top"><span data-i="star"></span>Top</button><button data-t="queue"><span data-i="queue"></span>Queue</button><button data-t="devices"><span data-i="device"></span>Devices</button></div>
 <form id="spform" hidden><input id="spq" type="search" placeholder="Search Spotify" aria-label="Search Spotify"><button data-i="search" aria-label="Search"></button></form>
 <div id="splist"></div></div></div></div>
-<div id="apps" class="page" hidden><header><b>Apps</b><button data-close>Close</button></header><div id="icons">
-<button id="spbtn" class="app"><span style="background:#1db954"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/></svg></span><em id="splabel">Spotify</em></button>
-<button id="clockapp" class="app"><span style="background:#ff8a4c"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg></span><em>Clock</em></button></div></div>
 <div id="clockp" class="page" hidden><header><b>Clock</b><button data-close>Close</button></header><div class="row"><button data-c="alarm">Alarm</button><button data-c="timer">Timer</button><button data-c="watch">Stopwatch</button></div>
 <div id="c-alarm" class="ctab"><form id="alform" class="row"><input id="altime" type="time" required aria-label="Alarm time"><button>Add alarm</button></form><div id="allist"></div><p class="hint">Alarms ring every day while switched on. Keep this page open with the screen on.</p></div>
 <div id="c-timer" class="ctab" hidden><div class="digits" id="tmshow">05:00</div><div class="row"><button data-m="1">1 min</button><button data-m="5">5 min</button><button data-m="10">10 min</button><button data-m="25">25 min</button><label>Minutes <input id="tmin" type="number" min="1" max="999" inputmode="numeric"></label></div><div class="row"><button id="tmgo">Start</button><button id="tmreset">Reset</button></div></div>
@@ -111,7 +118,7 @@ let mail="";try{mail=localStorage.getItem("cal")||""}catch{}
 function cal(){$("calwrap").hidden=!mail;$("cal").src=mail?"https://calendar.google.com/calendar/embed?mode=AGENDA&ctz=Asia%2FBangkok&showTitle=0&showPrint=0&showTabs=0&showNav=0&showDate=0&showTz=0&showCalendars=0&src="+encodeURIComponent(mail):"about:blank";$("setcal").textContent=mail?"Change calendar":"Add calendar"}
 $("setcal").onclick=()=>{const v=prompt("Your Google account email (leave empty to remove)",mail);if(v===null)return;mail=v.trim();try{localStorage.setItem("cal",mail)}catch{}cal()};
 setInterval(()=>mail&&cal(),9e5);
-cal();const show=id=>{for(const n of["coin","wfull","bfull","cfull","spfull","apps","clockp"])$(n).hidden=n!==id};
+cal();const show=id=>{for(const n of["coin","wfull","bfull","cfull","spfull","clockp"])$(n).hidden=n!==id};
 function flip(){show("coin");$("side").textContent="Flipping…";clearTimeout(flip.t);flip.t=setTimeout(()=>$("side").textContent=crypto.getRandomValues(new Uint8Array(1))[0]&1?"Heads":"Tails",600)}
 $("flip").onclick=$("again").onclick=flip;
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>show());
@@ -119,8 +126,10 @@ let tasks=[];try{tasks=JSON.parse(localStorage.getItem("tasks"))||[]}catch{}
 function todo(){try{localStorage.setItem("tasks",JSON.stringify(tasks))}catch{}const L=$("tasks");L.textContent="";tasks.forEach((t,i)=>{const li=document.createElement("li"),l=document.createElement("label"),c=document.createElement("input"),n=document.createElement("span"),x=document.createElement("button");li.className=t.done?"done":"";c.type="checkbox";c.checked=t.done;c.onchange=()=>{t.done=c.checked;todo()};n.textContent=t.text;x.textContent="×";x.setAttribute("aria-label","Delete "+t.text);x.onclick=()=>{tasks.splice(i,1);todo()};l.append(c,n);li.append(l,x);L.append(li)})}
 $("add").onsubmit=e=>{e.preventDefault();const v=$("task").value.trim();if(!v)return;tasks.push({text:v,done:false});$("task").value="";todo()};
 let btcAt="";
-async function btc(){try{const r=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true");if(!r.ok)throw 0;const d=(await r.json()).bitcoin;$("btc").textContent="$"+Math.round(d.usd).toLocaleString("en-US");const g=d.usd_24h_change;btcAt=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("chg").textContent=(g>=0?"▲ ":"▼ ")+Math.abs(g).toFixed(1)+"% in 24h · "+btcAt}catch{$("chg").textContent=btcAt?"Not updating, price from "+btcAt:"Price unavailable"}}
-todo();btc();setInterval(btc,3e5);
+const CB="https://api.exchange.coinbase.com/products/",money=v=>"$"+v.toLocaleString("en-US",{maximumFractionDigits:v<10?4:v<1000?2:0}),pct=g=>(g>=0?"▲ ":"▼ ")+Math.abs(g).toFixed(2)+"%",col=g=>g>=0?"#2ebd85":"#f6465d";
+async function cb(path){const r=await fetch(CB+path);if(!r.ok)throw 0;return r.json()}
+async function btc(){try{const d=await cb("BTC-USD/stats"),g=(d.last/d.open-1)*100;$("btc").textContent=money(+d.last);btcAt=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("chg").textContent=pct(g)+" · "+btcAt;$("chg").style.color=col(g)}catch{$("chg").textContent=btcAt?"Not updating, price from "+btcAt:"Price unavailable";$("chg").style.color=""}}
+todo();btc();setInterval(btc,6e4);
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 const tap=(id,f)=>{$(id).onclick=f;$(id).onkeydown=e=>{if(e.key==="Enter")f()}};
 const uvWord=u=>u<3?"Low":u<6?"Moderate":u<8?"High":u<11?"Very high":"Extreme";
@@ -130,16 +139,25 @@ for(const[k,v]of[["Now",Math.round(c.temperature_2m)+"°C, "+sky(c.weather_code)
 const start=Math.max(0,h.time.findIndex(t=>t>=c.time.slice(0,13)));
 for(let i=start;i<start+24&&i<h.time.length;i++){const b=el("div");b.append(el("div",h.time[i].slice(11)),el("strong",Math.round(h.temperature_2m[i])+"°"),el("div","Rain "+h.precipitation_probability[i]+"%"),el("div","UV "+Math.round(h.uv_index[i])));H.append(b)}
 y.time.forEach((t,i)=>{const row=el("div");row.append(el("span",new Date(t+"T12:00:00+07:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Bangkok"})),el("span",sky(y.weather_code[i])),el("span","Rain "+y.precipitation_probability_max[i]+"%"),el("span",Math.round(y.temperature_2m_min[i])+"° to "+Math.round(y.temperature_2m_max[i])+"°"));D.append(row)})}catch{N.textContent="Couldn't load the forecast. Close and try again."}}
-const money=v=>"$"+Math.round(v).toLocaleString("en-US"),cache={};let range=7;
-async function graph(days){range=days;show("bfull");document.querySelectorAll("[data-d]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===days));$("binfo").textContent="Loading…";$("graph").textContent="";
-try{let c=cache[days];if(!c||Date.now()-c.at>3e5){const r=await fetch("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days="+days);if(!r.ok)throw 0;c=cache[days]={at:Date.now(),p:(await r.json()).prices}}if(range!==days)return;
-const p=c.p,v=p.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),t0=p[0][0],t1=p[p.length-1][0],g=(v[v.length-1]/v[0]-1)*100;
-$("binfo").textContent=money(v[v.length-1])+" · "+(g>=0?"up ":"down ")+Math.abs(g).toFixed(1)+"% · high "+money(hi)+" · low "+money(lo);
-const when=t=>new Date(t).toLocaleString("en-GB",days===1?{hour:"2-digit",minute:"2-digit"}:{day:"numeric",month:"short",year:days===365?"2-digit":undefined});
-const pts=p.map(x=>(10+(x[0]-t0)/(t1-t0||1)*780).toFixed(1)+","+(30+(hi-x[1])/(hi-lo||1)*300).toFixed(1)).join(" ");
-$("graph").innerHTML='<svg viewBox="0 0 800 370" role="img" aria-label="Bitcoin price graph"><polyline fill="none" stroke="#ff8a4c" stroke-width="2.5" points="'+pts+'"/><g fill="#8aa" font-size="15"><text x="10" y="18">'+money(hi)+'</text><text x="10" y="350">'+money(lo)+'</text><text x="10" y="368">'+when(t0)+'</text><text x="790" y="368" text-anchor="end">'+when(t1)+'</text></g></svg>'}catch{if(range===days)$("binfo").textContent="Couldn't load the graph. Wait a minute and try again."}}
-tap("wbox",fullWeather);tap("bbox",()=>graph(range));
-document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>graph(+b.dataset.d));
+const COINS=[["BTC","Bitcoin"],["ETH","Ethereum"],["SOL","Solana"],["XRP","XRP"],["DOGE","Dogecoin"],["ADA","Cardano"],["LINK","Chainlink"],["LTC","Litecoin"]],RANGES=[["1H",60,60],["1D",900,96],["1W",3600,168],["1M",21600,120],["3M",86400,90]];
+let coin="BTC",range=1,asked2=0,market=0;const quotes={};
+function drawCoins(){const L=$("coins");L.textContent="";for(const[c,n]of COINS){const b=el("button"),q=quotes[c],l=el("span",c),r=el("span",q?money(q.last):"--");l.append(el("small",n));if(q){const g=el("small",pct(q.g));g.style.color=col(q.g);r.append(g)}b.append(l,r);b.setAttribute("aria-pressed",c===coin);b.onclick=()=>{coin=c;$("graph").textContent="";drawCoins();quote();chart()};L.append(b)}}
+function quote(){const q=quotes[coin];$("qname").textContent=COINS.find(c=>c[0]===coin)[1]+" / USD";$("qprice").textContent=q?money(q.last):"--";$("qchg").textContent=q?pct(q.g)+" 24h":"";$("qchg").style.color=q?col(q.g):"";
+const S=$("stats");S.textContent="";if(q)for(const[k,v]of[["24h high",money(q.high)],["24h low",money(q.low)],["24h open",money(q.open)],["24h volume",Math.round(q.vol).toLocaleString("en-US")+" "+coin]]){const d=el("div",k);d.append(el("b",v));S.append(d)}}
+async function prices(){await Promise.all(COINS.map(async([c])=>{try{const d=await cb(c+"-USD/stats");quotes[c]={last:+d.last,open:+d.open,high:+d.high,low:+d.low,vol:+d.volume,g:(d.last/d.open-1)*100}}catch{delete quotes[c]}}));drawCoins();quote()}
+async function chart(){const n=++asked2,[name,gran,count]=RANGES[range];document.querySelectorAll("#ranges button").forEach((b,i)=>b.setAttribute("aria-pressed",i===range));if(!$("graph").firstChild)$("binfo").textContent="Loading…";
+try{const end=Math.floor(Date.now()/1000),d=await cb(coin+"-USD/candles?granularity="+gran+"&start="+new Date((end-gran*count)*1000).toISOString()+"&end="+new Date(end*1000).toISOString());if(n!==asked2)return;const c=d.slice(0,count).reverse();if(!c.length)throw 0;
+const lo=Math.min(...c.map(k=>k[1])),hi=Math.max(...c.map(k=>k[2])),vm=Math.max(...c.map(k=>k[5]))||1,w=700/c.length,y=v=>10+(hi-v)/(hi-lo||1)*250,num=v=>+v.toFixed(1);
+const when=t=>new Date(t*1000).toLocaleString("en-GB",gran<3600?{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Bangkok"}:{day:"numeric",month:"short",timeZone:"Asia/Bangkok",...(gran<86400?{hour:"2-digit",minute:"2-digit"}:{})});
+let g="";for(let i=0;i<=4;i++){const v=hi-(hi-lo)*i/4;g+='<path d="M0 '+num(y(v))+'H700" stroke="#1c252c"/><text x="706" y="'+num(y(v)+4)+'">'+money(v)+'</text>'}
+c.forEach(([t,l,h,o,cl,v],i)=>{const x=i*w+w/2,f=col(cl-o),vh=v/vm*60;g+='<path d="M'+num(x)+' '+num(y(h))+'V'+num(y(l))+'" stroke="'+f+'"/><rect x="'+num(x-w*.35)+'" y="'+num(y(Math.max(o,cl)))+'" width="'+num(w*.7)+'" height="'+num(Math.max(1,Math.abs(y(o)-y(cl))))+'" fill="'+f+'"/><rect x="'+num(x-w*.35)+'" y="'+num(335-vh)+'" width="'+num(w*.7)+'" height="'+num(vh)+'" fill="'+f+'" opacity=".35"/>'});
+g+='<text x="0" y="352">'+when(c[0][0])+'</text><text x="700" y="352" text-anchor="end">'+when(c.at(-1)[0])+'</text>';
+$("graph").innerHTML='<svg viewBox="0 0 800 358" role="img" aria-label="Candlestick price chart" fill="#8aa" font-size="13">'+g+'</svg>';
+const info=k=>$("binfo").textContent=when(k[0])+" · open "+money(k[3])+" · high "+money(k[2])+" · low "+money(k[1])+" · close "+money(k[4]);info(c.at(-1));
+const svg=$("graph").firstChild;svg.onpointerdown=svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*800/w);if(c[i])info(c[i])}}catch{if(n===asked2){$("graph").textContent="";$("binfo").textContent="Couldn't load the chart. It will retry shortly."}}}
+function openMarkets(){show("bfull");drawCoins();quote();chart();prices();clearInterval(market);market=setInterval(()=>{if($("bfull").hidden)return clearInterval(market);if(!document.hidden){prices();chart()}},15000)}
+RANGES.forEach(([n],i)=>{const b=el("button",n);b.onclick=()=>{range=i;$("graph").textContent="";chart()};$("ranges").append(b)});
+tap("wbox",fullWeather);tap("bbox",openMarkets);
 $("calopen").onclick=()=>{show("cfull");$("calbig").src=$("cal").src.replace("mode=AGENDA","mode=MONTH").replace("showNav=0&showDate=0","showNav=1&showDate=1").replace("showTabs=0","showTabs=1")};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mail){cal();if(!$("cfull").hidden)$("calbig").src=$("calbig").src}});
 const BACK=location.origin+location.pathname,keyget=k=>{try{return localStorage.getItem(k)||""}catch{return""}},keyset=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
@@ -152,7 +170,7 @@ location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({cli
 async function token(body){const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",body:new URLSearchParams({client_id:keyget("spid"),...body})}),d=await r.json();
 if(!r.ok){if(d.error==="invalid_grant")disconnect();throw 0}access=d.access_token;if(d.scope)keyset("spsc",d.scope);expires=Date.now()+(d.expires_in-60)*1000;if(d.refresh_token)keyset("sprt",d.refresh_token)}
 function disconnect(){keyset("sprt","");keyset("spsc","");access="";now=null;show();hideSp();label()}
-function label(){$("splabel").textContent=keyget("sprt")?"Spotify":"Connect Spotify"}
+function label(){$("spbtn").style.opacity=keyget("sprt")?1:.6}
 function hideSp(){$("sp").hidden=true;document.body.classList.remove("playing")}
 const api=(path,method)=>call("/me/player"+path,method);
 async function call(path,method="GET",body){if(!access||Date.now()>expires){refreshing=refreshing||token({grant_type:"refresh_token",refresh_token:keyget("sprt")}).finally(()=>refreshing=null);await refreshing}
@@ -230,7 +248,7 @@ $("ringstop").onclick=()=>{clearInterval(beeper);$("ring").hidden=true};
 function openClock(){show("clockp");ctab("alarm")}
 function ctab(n){for(const k of["alarm","timer","watch"])$("c-"+k).hidden=k!==n;document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===n))}
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>ctab(b.dataset.c));
-tap("clock",openClock);$("clockapp").onclick=openClock;$("openapps").onclick=()=>show("apps");
+tap("clock",openClock);
 const bkk=(d=new Date())=>({day:d.toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"}),min:d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Bangkok"})});
 let alarms=load("alarms",[]);
 function drawAlarms(){save("alarms",alarms);const L=$("allist");L.textContent=alarms.length?"":"No alarms yet.";alarms.forEach((a,i)=>{const d=el("div"),on=el("button",a.on?"On":"Off"),x=el("button","Delete");on.setAttribute("aria-pressed",a.on);on.onclick=()=>{a.on=!a.on;const n=bkk();a.done=a.time<=n.min?n.day:"";drawAlarms()};x.onclick=()=>{alarms.splice(i,1);drawAlarms()};d.append(el("strong",a.time),on,x);L.append(d)})}
@@ -251,7 +269,5 @@ $("swreset").onclick=()=>{sw={ms:0,from:0,laps:[]};save("watch",sw);drawWatch();
 drawAlarms();drawTimer();drawWatch();drawLaps();
 setInterval(()=>{if(sw.from)drawWatch()},100);
 setInterval(()=>{if(tm.end)drawTimer();const n=bkk(),mins=t=>+t.slice(0,2)*60+ +t.slice(3);for(const a of alarms){const late=mins(n.min)-mins(a.time);if(a.on&&a.done!==n.day&&late>=0&&late<5){a.done=n.day;save("alarms",alarms);ring("Alarm "+a.time)}}},500);
-let sx=null,sy;addEventListener("touchstart",e=>{sx=null;if(e.touches.length!==1||e.target.closest("input,#splist,#tasks,.pop,.page:not(#apps)"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dy)>80&&Math.abs(dy)>2*Math.abs(dx))show($("apps").hidden?"apps":undefined)},{passive:true});
 tick();weather();awake();setInterval(tick,1000);setInterval(weather,9e5);
 </script></body></html>

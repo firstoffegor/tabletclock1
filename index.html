@@ -17,7 +17,7 @@ body>div:first-child{grid-column:1/-1}#clock{font-size:16vmin}section{align-self
 @media (orientation:landscape){body{grid-template-columns:1fr 1.25fr 2fr;padding-bottom:7vmin}#calbox{padding:2vmin}#calbox>span{display:none}}
 .pop{position:fixed;inset:0;z-index:5;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto;font-size:4.5vmin}
 .pop[hidden]{display:none}nav{width:100%;display:flex;gap:3vmin;justify-content:center;font-size:4vmin}nav button{margin:0}
-@media (orientation:landscape){body{grid-template-columns:1fr 2fr;grid-template-rows:auto 1fr auto;padding-bottom:7vmin}nav{grid-column:1/-1}}
+@media (orientation:landscape){body{grid-template-columns:1fr 2fr;grid-template-rows:auto 1fr;padding-bottom:7vmin}nav{grid-column:1/-1}}
 #full{position:fixed;top:12px;right:12px;margin:0;padding:10px;line-height:0;opacity:.7}
 #icon svg{width:16vmin;height:16vmin;fill:none;stroke:#ff8a4c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #left{display:flex;flex-direction:column;gap:3vmin;min-width:0;min-height:0}#left>section{flex:1;padding:1.5vmin}
@@ -80,6 +80,7 @@ html,body{overscroll-behavior:none}#clock{cursor:pointer}
 .range{position:relative;height:6px;background:#22303a;border-radius:3px}.range i{position:absolute;top:0;bottom:0;background:#ff8a4c;border-radius:3px}
 @media (orientation:portrait){#wcols{grid-template-columns:1fr}}
 #wcols[hidden]{display:none}
+#coin{z-index:8}
 </style></head><body>
 <div><div id="clock" role="button" tabindex="0" aria-label="Open clock app">--:--</div><div id="date" class="dim" style="font-size:5vmin"></div></div>
 <div id="left"><section id="wbox" class="tap" role="button" tabindex="0"><span class="dim">Phuket</span><span id="icon" style="font-size:14vmin;line-height:1.2" aria-hidden="true"></span><b id="temp">--</b><div id="sky">Loading weather…</div><div id="rain" class="dim"></div></section>
@@ -87,7 +88,6 @@ html,body{overscroll-behavior:none}#clock{cursor:pointer}
 <section id="calbox"><span class="dim">Calendar</span><div id="calwrap" hidden><iframe id="cal" title="Google Calendar"></iframe><button id="calopen" aria-label="Open calendar full screen"></button></div><button id="setcal">Add calendar</button></section>
 <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <section id="todo"><span class="dim">To do</span><form id="add"><input id="task" aria-label="New task" placeholder="New task" maxlength="80" autocomplete="off"><button>Add</button></form><ul id="tasks"></ul></section>
-<nav><button id="flip">Flip coin</button><button id="openapps">Apps</button></nav>
 <section id="coin" class="pop" hidden><b id="side" aria-live="polite"></b><div><button id="again">Flip again</button> <button data-close>Close</button></div></section>
 <div id="wfull" class="page" hidden><header><b>Phuket weather</b><button data-close>Close</button></header><p id="wmsg" role="status"></p>
 <div id="wcols"><div class="wcol"><div id="wnow" class="card"></div><div id="wtiles"></div></div>
@@ -108,7 +108,7 @@ html,body{overscroll-behavior:none}#clock{cursor:pointer}
 <div id="splist"></div></div></div></div>
 <div id="apps" class="page" hidden><header><b>Apps</b><button data-close>Close</button></header><div id="icons">
 <button id="spbtn" class="app"><span style="background:#1db954"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/></svg></span><em id="splabel">Spotify</em></button>
-</div></div>
+<button id="flip" class="app"><span style="background:#ffd24a"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg></span><em>Flip coin</em></button></div></div>
 <div id="clockp" class="page" hidden><header><b>Clock</b><button data-close>Close</button></header><div class="row"><button data-c="alarm">Alarm</button><button data-c="timer">Timer</button><button data-c="watch">Stopwatch</button></div>
 <div id="c-alarm" class="ctab"><form id="alform" class="row"><input id="altime" type="time" required aria-label="Alarm time"><button>Add alarm</button></form><div id="allist"></div><p class="hint">Alarms ring every day while switched on. Keep this page open with the screen on.</p></div>
 <div id="c-timer" class="ctab" hidden><div class="digits" id="tmshow">05:00</div><div class="row"><button data-m="1">1 min</button><button data-m="5">5 min</button><button data-m="10">10 min</button><button data-m="25">25 min</button><label>Minutes <input id="tmin" type="number" min="1" max="999" inputmode="numeric"></label></div><div class="row"><button id="tmgo">Start</button><button id="tmreset">Reset</button></div></div>
@@ -264,7 +264,7 @@ $("ringstop").onclick=()=>{clearInterval(beeper);$("ring").hidden=true};
 function openClock(){show("clockp");ctab("alarm")}
 function ctab(n){for(const k of["alarm","timer","watch"])$("c-"+k).hidden=k!==n;document.querySelectorAll("[data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===n))}
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>ctab(b.dataset.c));
-tap("clock",openClock);$("openapps").onclick=()=>show("apps");
+tap("clock",openClock);
 const bkk=(d=new Date())=>({day:d.toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"}),min:d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Bangkok"})});
 let alarms=load("alarms",[]);
 function drawAlarms(){save("alarms",alarms);const L=$("allist");L.textContent=alarms.length?"":"No alarms yet.";alarms.forEach((a,i)=>{const d=el("div"),on=el("button",a.on?"On":"Off"),x=el("button","Delete");on.setAttribute("aria-pressed",a.on);on.onclick=()=>{a.on=!a.on;const n=bkk();a.done=a.time<=n.min?n.day:"";drawAlarms()};x.onclick=()=>{alarms.splice(i,1);drawAlarms()};d.append(el("strong",a.time),on,x);L.append(d)})}

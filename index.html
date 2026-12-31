@@ -48,7 +48,7 @@ body.playing{padding-bottom:96px!important}
 #spnow .row button{border-radius:50%}#spnow #fplay{width:68px;height:68px;background:#1db954;color:#000}#fplay svg{width:32px;height:32px}
 #spnow button[aria-pressed=true]{background:#1db954;color:#000}#splike[aria-pressed=true] svg{fill:currentColor}.vol{width:100%}.vol input{flex:1;min-width:0}
 #spside{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
-#sptabs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#sptabs button{flex-direction:column;font-size:12px;min-width:0;padding:6px 2px;overflow:hidden}#sptabs span{line-height:0}
+#sptabs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}#sptabs button{flex-direction:column;font-size:12px;min-width:0;padding:6px 2px;overflow:hidden}#sptabs span{line-height:0}
 #spform{display:flex;gap:8px}#splist{flex:1;min-height:0;overflow:auto}
 #spfull .item .main{flex:1;min-width:0;justify-content:flex-start;gap:10px;background:none;text-align:left;font:inherit;padding:4px 0}
 .item .main>span{min-width:0;overflow-wrap:anywhere}.item .main>svg{flex:none}
@@ -79,6 +79,11 @@ html,body{overscroll-behavior:none}#clock{cursor:pointer}
 #coin{z-index:8}
 #calbox{justify-content:center;text-align:center;gap:1.5vmin;box-sizing:border-box;overflow:hidden}#evtitle{font-size:6vmin;overflow-wrap:anywhere}#evwhen{font-size:3.6vmin}#evin{font-size:4.5vmin;color:#ff8a4c}#setcal{font-size:3.6vmin}#setcal[hidden]{display:none}
 #sp{display:grid;grid-template-columns:56px minmax(0,1fr) 52px 52px 52px minmax(0,1fr) 56px}#spart{grid-column:1;grid-row:1}#spinfo{grid-column:2;grid-row:1}#spprev{grid-column:3;grid-row:1}#spplay{grid-column:4;grid-row:1}#spnext{grid-column:5;grid-row:1}
+#spcols.kar{grid-template-columns:1fr}#spcols.kar #spnow,#spcols.kar #splist,#karbox[hidden]{display:none}
+#karbox{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;text-align:center}#karsong{color:#8aa}
+#karlines{position:relative;flex:1;min-height:0;overflow:auto}.page #karlines button{display:block;width:100%;background:none;color:#5d6b75;font-size:26px;font-weight:700;min-height:0;padding:6px;line-height:1.3}
+.page #karlines button.on{color:#fff;font-size:36px}.page #karlines button.done{color:#1db954}#karlines p{margin:6px;font-size:22px}#karlines.msg{display:flex;align-items:center;justify-content:center}
+@media (orientation:portrait){#karlines{flex:none;height:55vh}}
 </style></head><body>
 <div><div id="clock" role="button" tabindex="0" aria-label="Open clock app">--:--</div><div id="date" class="dim" style="font-size:5vmin"></div></div>
 <div id="left"><section id="wbox" class="tap" role="button" tabindex="0"><span class="dim">Phuket</span><span id="icon" style="font-size:14vmin;line-height:1.2" aria-hidden="true"></span><b id="temp">--</b><div id="sky">Loading weather…</div><div id="rain" class="dim"></div></section>
@@ -101,9 +106,10 @@ html,body{overscroll-behavior:none}#clock{cursor:pointer}
 <input id="spseek" type="range" min="0" max="1000" value="0" aria-label="Position in song"><span id="sptime"></span>
 <div class="row"><button id="spshuf" data-i="shuffle" aria-label="Shuffle"></button><button id="fprev" data-i="prev" aria-label="Previous song"></button><button id="fplay" data-i="play" aria-label="Play"></button><button id="fnext" data-i="next" aria-label="Next song"></button><button id="sprep" data-i="repeat" aria-label="Repeat"></button></div>
 <div class="row vol"><button id="splike" data-i="heart" aria-label="Like"></button><span data-i="volume"></span><input id="spvol" type="range" min="0" max="100" aria-label="Volume"></div></div>
-<div id="spside"><div id="sptabs"><button data-t="search"><span data-i="search"></span>Search</button><button data-t="liked"><span data-i="heart"></span>Liked</button><button data-t="lists"><span data-i="list"></span>Playlists</button><button data-t="recent"><span data-i="clock"></span>Recent</button><button data-t="top"><span data-i="star"></span>Top</button><button data-t="queue"><span data-i="queue"></span>Queue</button><button data-t="devices"><span data-i="device"></span>Devices</button></div>
+<div id="spside"><div id="sptabs"><button data-t="kar"><span data-i="mic"></span>Karaoke</button><button data-t="search"><span data-i="search"></span>Search</button><button data-t="liked"><span data-i="heart"></span>Liked</button><button data-t="lists"><span data-i="list"></span>Playlists</button><button data-t="recent"><span data-i="clock"></span>Recent</button><button data-t="top"><span data-i="star"></span>Top</button><button data-t="queue"><span data-i="queue"></span>Queue</button><button data-t="devices"><span data-i="device"></span>Devices</button></div>
 <form id="spform" hidden><input id="spq" type="search" placeholder="Search Spotify" aria-label="Search Spotify"><button data-i="search" aria-label="Search"></button></form>
-<div id="splist"></div></div></div></div>
+<div id="splist"></div><div id="karbox" hidden><div id="karsong"></div><div id="karlines" aria-label="Lyrics"></div>
+<div class="row"><button data-i="prev" aria-label="Previous song" data-k="fprev"></button><button id="karplay" data-k="fplay" aria-label="Play or pause"></button><button data-i="next" aria-label="Next song" data-k="fnext"></button></div></div></div></div></div>
 <div id="apps" class="page" hidden><header><b>Apps</b><button data-close>Close</button></header><div id="icons">
 <button id="spbtn" class="app"><span style="background:#1db954"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/></svg></span><em id="splabel">Spotify</em></button>
 <button id="flip" class="app"><span style="background:#ffd24a"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg></span><em>Flip coin</em></button></div></div>
@@ -185,7 +191,7 @@ tap("calbox",()=>{if(!mail)return setup();show("cfull");$("calbig").src=weekUrl(
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadEvents();if(!$("cfull").hidden&&mail)$("calbig").src=weekUrl()}});
 const BACK=location.origin+location.pathname,keyget=k=>{try{return localStorage.getItem(k)||""}catch{return""}},keyset=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-let now=null,access="",expires=0,playing=false,refreshing=null,waitUntil=0,seen=0,timer;
+let nowAt=0,now=null,access="",expires=0,playing=false,refreshing=null,waitUntil=0,seen=0,timer;
 async function login(){const id=(prompt("Spotify Client ID\nRedirect URI to add in Spotify: "+BACK,keyget("spid"))||"").trim();if(!id)return;
 const v=b64(crypto.getRandomValues(new Uint8Array(48))),st=b64(crypto.getRandomValues(new Uint8Array(12)));keyset("spid",id);keyset("spv",v);keyset("spst",st);
 const c=b64(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
@@ -201,7 +207,7 @@ const r=await fetch("https://api.spotify.com/v1"+path,{method,headers:{Authoriza
 if(r.status===401)access="";if(r.status===429)waitUntil=Date.now()+(+r.headers.get("Retry-After")||30)*1000;return r}
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 async function poll(){clearTimeout(timer);if(keyget("sprt")&&!document.hidden&&Date.now()>=waitUntil){try{const r=await api("?additional_types=track,episode");
-if(r.status===204){now=null;hideSp();paint()}else if(r.ok){const d=await r.json(),t=d.item;playing=d.is_playing;now=d;paint();if(playing)seen=Date.now();
+if(r.status===204){now=null;hideSp();paint()}else if(r.ok){const d=await r.json(),t=d.item;playing=d.is_playing;now=d;nowAt=Date.now();paint();if(playing)seen=Date.now();
 if(!t||Date.now()-seen>6e5)hideSp();else{$("sptitle").textContent=t.name;$("spartist").textContent=t.artists?t.artists.map(a=>a.name).join(", "):t.show?.name||"";
 const img=(t.album||t).images?.[0]?.url||"";if($("spart").getAttribute("src")!==img)$("spart").setAttribute("src",img);
 $("spbar").value=d.progress_ms/t.duration_ms;$("spplay").innerHTML=playing?PAUSE:PLAY;$("sp").hidden=false;document.body.classList.add("playing")}}}catch{}}
@@ -211,7 +217,7 @@ $("spplay").onclick=()=>control(playing?"/pause":"/play","PUT");$("spnext").oncl
 $("spbtn").onclick=()=>keyget("sprt")?openSpotify():login();
 $("sp").onclick=e=>{if(!e.target.closest("button"))openSpotify()};
 $("spout").onclick=()=>{if(confirm("Disconnect Spotify from this tablet?"))disconnect()};
-const I={shuffle:'M3 7h3l10 10h5M3 17h3l3-3M13 10l3-3h5M18 4l3 3-3 3M18 14l3 3-3 3',prev:'M6 5v14M19 5L9 12l10 7z',next:'M18 5v14M5 5l10 7-10 7z',play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',
+const I={mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',shuffle:'M3 7h3l10 10h5M3 17h3l3-3M13 10l3-3h5M18 4l3 3-3 3M18 14l3 3-3 3',prev:'M6 5v14M19 5L9 12l10 7z',next:'M18 5v14M5 5l10 7-10 7z',play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',
 repeat:'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4',one:'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4M11 10.5l1.500-1v5.500',
 heart:'M12 20S3 14.500 3 8.500C3 4 9 3 12 7c3-4 9-3 9 1.500C21 14.500 12 20 12 20z',volume:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5',
 list:'M8 6h12M8 12h12M8 18h12M4 6h.010M4 12h.010M4 18h.010',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',star:'M12 3l2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z',
@@ -250,7 +256,27 @@ if(!offset&&items.length)row("Play liked songs",d.total+" songs","",()=>start(ur
 for(const t of items){uris.push(t.uri);row(t.name,(t.artists||[]).map(a=>a.name).join(", "),t.album?.images?.at(-1)?.url,()=>start(t.uri),"Play",()=>act(P+"/queue?uri="+encodeURIComponent(t.uri),"POST",null,"Added to queue"))}
 if(d.next){const b=el("button","Load more");b.onclick=async()=>{b.disabled=true;try{await likedPage(offset+50,uris,n);b.remove()}catch{b.disabled=false;say("Couldn't load more. Try again.")}};L.append(b)}
 if(!L.children.length)L.textContent="No liked songs yet."}
-async function open_(name){tab=name;const n=++asked;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===name));$("spform").hidden=name!=="search";const L=$("splist");L.textContent="";if(name==="search"&&!$("spq").value.trim())return;L.textContent="Loading…";
+async function open_(name){tab=name;const n=++asked,kar=name==="kar";$("spcols").classList.toggle("kar",kar);$("karbox").hidden=!kar;let karFor="",lines=[],cur=-1;const karCache={};
+function parseLrc(t){const out=[];for(const row of t.split("\n")){const tags=[...row.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];const text=row.replace(/\[[^\]]*\]/g,"").trim();for(const m of tags)out.push({ms:(+m[1]*60+ +m[2])*1000,text})}return out.sort((a,b)=>a.ms-b.ms)}
+async function findLyrics(t){const artist=t.artists[0].name,secs=Math.round(t.duration_ms/1000),q=new URLSearchParams({track_name:t.name,artist_name:artist,album_name:t.album?.name||"",duration:secs});
+let r=await fetch("https://lrclib.net/api/get?"+q);let exact=null;if(r.ok)exact=await r.json();else if(r.status!==404)throw 0;if(exact?.syncedLyrics||exact?.instrumental)return exact;
+r=await fetch("https://lrclib.net/api/search?"+new URLSearchParams({track_name:t.name,artist_name:artist}));if(!r.ok){if(exact)return exact;throw 0}
+const near=(await r.json()).filter(x=>Math.abs(x.duration-secs)<=3);return near.find(x=>x.syncedLyrics)||exact||near.find(x=>x.plainLyrics)||null}
+function karMsg(text){const B=$("karlines");B.textContent=text;B.className="msg"}
+async function loadLyrics(t){const id=t.uri;lines=[];cur=-1;$("karsong").textContent=t.name+" · "+(t.artists||[]).map(a=>a.name).join(", ");karMsg("Finding lyrics…");$("karlines").scrollTop=0;
+try{if(!t.artists)return karMsg("Karaoke works with songs only.");const d=id in karCache?karCache[id]:await findLyrics(t);karCache[id]=d;if(karFor!==id)return;
+if(d?.instrumental)return karMsg("This one is instrumental.");const synced=d?.syncedLyrics?parseLrc(d.syncedLyrics):[],B=$("karlines");
+if(synced.length){B.textContent="";B.className="";lines=synced.map(l=>{const b=el("button",l.text||"♪");b.onclick=()=>act(P+"/seek?position_ms="+Math.round(l.ms),"PUT");B.append(b);return{ms:l.ms,b}})}
+else if(d?.plainLyrics){B.textContent="";B.className="";B.append(el("p","No timing for this song, so scroll by hand."));for(const l of d.plainLyrics.split("\n"))B.append(el("p",l))}
+else karMsg("No lyrics found for this song.")}catch{if(karFor===id){karMsg("Couldn't load lyrics. Retrying shortly.");setTimeout(()=>{if(karFor===id)karFor=""},8000)}}}
+function karTick(){if($("spfull").hidden||tab!=="kar")return;const t=now?.item;$("karplay").innerHTML=ico(now?.is_playing?"pause":"play");
+if(!t){karFor="";lines=[];$("karsong").textContent="";return karMsg("Play a song to start.")}
+if(t.uri!==karFor){karFor=t.uri;loadLyrics(t)}if(!lines.length)return;
+const pos=now.progress_ms+(now.is_playing?Date.now()-nowAt:0)+200;let i=-1;while(i+1<lines.length&&lines[i+1].ms<=pos)i++;
+if(i===cur)return;cur=i;lines.forEach((l,k)=>l.b.className=k===i?"on":k<i?"done":"");const B=$("karlines"),a=lines[Math.max(0,i)].b;B.scrollTo({top:a.offsetTop-B.clientHeight/2+a.clientHeight/2,behavior:"smooth"})}
+setInterval(karTick,200);
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>$(b.dataset.k).click());
+document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===name));$("spform").hidden=name!=="search";const L=$("splist");L.textContent="";if(kar){$("spform").hidden=true;karFor="";karTick();return}if(name==="search"&&!$("spq").value.trim())return;L.textContent="Loading…";
 try{if(name==="liked"){L.textContent="";await likedPage(0,[],n);return}
 const url={search:"/search?type=track,album,artist,playlist&limit=10&q="+encodeURIComponent($("spq").value.trim()),lists:"/me/playlists?limit=50",recent:P+"/recently-played?limit=30",top:"/me/top/tracks?limit=30",queue:P+"/queue",devices:P+"/devices"}[name];const d=await get(url);if(n!==asked)return;L.textContent="";
 if(name==="search"){(d.tracks?.items||[]).filter(Boolean).forEach(track);for(const[k,w]of[["albums","Album"],["artists","Artist"],["playlists","Playlist"]])(d[k]?.items||[]).filter(Boolean).forEach(x=>set(x,w))}

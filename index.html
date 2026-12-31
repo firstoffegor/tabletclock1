@@ -256,7 +256,7 @@ if(!offset&&items.length)row("Play liked songs",d.total+" songs","",()=>start(ur
 for(const t of items){uris.push(t.uri);row(t.name,(t.artists||[]).map(a=>a.name).join(", "),t.album?.images?.at(-1)?.url,()=>start(t.uri),"Play",()=>act(P+"/queue?uri="+encodeURIComponent(t.uri),"POST",null,"Added to queue"))}
 if(d.next){const b=el("button","Load more");b.onclick=async()=>{b.disabled=true;try{await likedPage(offset+50,uris,n);b.remove()}catch{b.disabled=false;say("Couldn't load more. Try again.")}};L.append(b)}
 if(!L.children.length)L.textContent="No liked songs yet."}
-async function open_(name){tab=name;const n=++asked,kar=name==="kar";$("spcols").classList.toggle("kar",kar);$("karbox").hidden=!kar;let karFor="",lines=[],cur=-1;const karCache={};
+let karFor="",lines=[],cur=-1;const karCache={};
 function parseLrc(t){const out=[];for(const row of t.split("\n")){const tags=[...row.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];const text=row.replace(/\[[^\]]*\]/g,"").trim();for(const m of tags)out.push({ms:(+m[1]*60+ +m[2])*1000,text})}return out.sort((a,b)=>a.ms-b.ms)}
 async function findLyrics(t){const artist=t.artists[0].name,secs=Math.round(t.duration_ms/1000),q=new URLSearchParams({track_name:t.name,artist_name:artist,album_name:t.album?.name||"",duration:secs});
 let r=await fetch("https://lrclib.net/api/get?"+q);let exact=null;if(r.ok)exact=await r.json();else if(r.status!==404)throw 0;if(exact?.syncedLyrics||exact?.instrumental)return exact;
@@ -276,7 +276,7 @@ const pos=now.progress_ms+(now.is_playing?Date.now()-nowAt:0)+200;let i=-1;while
 if(i===cur)return;cur=i;lines.forEach((l,k)=>l.b.className=k===i?"on":k<i?"done":"");const B=$("karlines"),a=lines[Math.max(0,i)].b;B.scrollTo({top:a.offsetTop-B.clientHeight/2+a.clientHeight/2,behavior:"smooth"})}
 setInterval(karTick,200);
 document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>$(b.dataset.k).click());
-document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===name));$("spform").hidden=name!=="search";const L=$("splist");L.textContent="";if(kar){$("spform").hidden=true;karFor="";karTick();return}if(name==="search"&&!$("spq").value.trim())return;L.textContent="Loading…";
+async function open_(name){tab=name;const n=++asked,kar=name==="kar";$("spcols").classList.toggle("kar",kar);$("karbox").hidden=!kar;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===name));$("spform").hidden=name!=="search";const L=$("splist");L.textContent="";if(kar){$("spform").hidden=true;karFor="";karTick();return}if(name==="search"&&!$("spq").value.trim())return;L.textContent="Loading…";
 try{if(name==="liked"){L.textContent="";await likedPage(0,[],n);return}
 const url={search:"/search?type=track,album,artist,playlist&limit=10&q="+encodeURIComponent($("spq").value.trim()),lists:"/me/playlists?limit=50",recent:P+"/recently-played?limit=30",top:"/me/top/tracks?limit=30",queue:P+"/queue",devices:P+"/devices"}[name];const d=await get(url);if(n!==asked)return;L.textContent="";
 if(name==="search"){(d.tracks?.items||[]).filter(Boolean).forEach(track);for(const[k,w]of[["albums","Album"],["artists","Artist"],["playlists","Playlist"]])(d[k]?.items||[]).filter(Boolean).forEach(x=>set(x,w))}
